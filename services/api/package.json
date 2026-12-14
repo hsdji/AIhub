@@ -23,7 +23,7 @@
     "mammoth": "^1.8.0",
     "multer": "^2.5.0",
     "pdf-parse": "^1.1.1",
-    "puppeteer-core": "^23.11.1",
+    "puppeteer-core": "^26.1.0",
     "ssh2": "^1.17.0",
     "zod": "^3.23.8"
   },
