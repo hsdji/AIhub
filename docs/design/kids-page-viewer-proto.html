@@ -1,0 +1,844 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>重建向量预检 + 页查看器 · 原型</title>
+<style>
+  :root{
+    --cream:#FFF8EC; --paper:#FFFFFF; --ink:#243043; --sub:#6C7A8C; --line:#EDE6DA;
+    --sun:#FFC94A; --sun-soft:#FFF3D6; --mint:#4FC3A1; --mint-soft:#E4F6EF;
+    --sky:#6FA8FF; --sky-soft:#E8F0FF; --pink:#FF8FA8; --pink-soft:#FFE9EF;
+    --danger:#E5544B; --danger-soft:#FDEDEB;
+    --shadow:0 18px 40px rgba(52,44,30,.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{min-height:100%}
+  body{
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    color:var(--ink);background:#F3EDE1;line-height:1.55;-webkit-font-smoothing:antialiased;
+  }
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  button:active{transform:scale(.985)}
+  .top{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:16px 30px;background:#242D3C;color:#fff;
+  }
+  .brand{display:flex;align-items:center;gap:12px;font-size:14px;letter-spacing:.4px}
+  .brand .logo{
+    display:inline-grid;place-items:center;width:34px;height:34px;border-radius:11px;
+    background:linear-gradient(135deg,var(--sun),#FF9E5E);color:#3A2A10;font-weight:800;font-size:13px;
+  }
+  .top .hint{font-size:12px;color:#AEBACB}
+  .stage{
+    display:flex;gap:26px;justify-content:center;align-items:flex-start;
+    padding:30px 20px 70px;flex-wrap:wrap;
+  }
+  .phone-wrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .phone{
+    width:392px;height:812px;border-radius:46px;background:#1F2733;padding:11px;
+    box-shadow:0 34px 70px rgba(40,32,20,.30);flex:none;
+  }
+  .phone-body{
+    width:100%;height:100%;border-radius:36px;background:var(--cream);
+    overflow:hidden;display:flex;flex-direction:column;position:relative;
+  }
+  .cap{font-size:12px;color:#8C8069;letter-spacing:.3px;max-width:392px;text-align:center}
+  .ph-head{display:flex;align-items:center;gap:12px;padding:18px 18px 4px}
+  .icon-btn{
+    width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;
+    box-shadow:0 4px 12px rgba(52,44,30,.08);flex:none;font-size:20px;color:var(--ink);
+  }
+  .ph-head h1{font-size:18px}
+  .ph-head p{font-size:11.5px;color:var(--sub);margin-top:1px;line-height:1.4}
+  .ph-head .right{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .chip{font-size:11.5px;color:var(--sub);background:#fff;border-radius:999px;padding:7px 12px;box-shadow:0 3px 10px rgba(52,44,30,.06);white-space:nowrap}
+  .chip-btn{background:var(--sun);color:#3A2A10;font-weight:700;border-radius:999px;padding:8px 12px;font-size:11.5px;box-shadow:0 4px 10px rgba(255,185,50,.28);white-space:nowrap}
+  .scroll{flex:1;overflow-y:auto;padding:4px 16px 26px;scrollbar-width:none;min-height:0}
+  .scroll::-webkit-scrollbar{display:none}
+  .seg{display:flex;gap:4px;background:#F1EADB;border-radius:16px;padding:4px;margin:10px 0 12px}
+  .seg button{flex:1;border-radius:12px;padding:7px 4px;font-size:12.5px;color:var(--sub);line-height:1.3}
+  .seg button small{display:block;font-size:9.5px;margin-top:1px;opacity:.9}
+  .seg button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 4px 10px rgba(52,44,30,.08)}
+
+  .card{background:#fff;border-radius:20px;padding:14px 15px;box-shadow:0 8px 20px rgba(52,44,30,.05);margin-bottom:12px}
+  .card-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .card-head b{font-size:14px}
+  .tag{font-size:10.5px;padding:2px 9px;border-radius:999px;white-space:nowrap;flex:none}
+  .tag.todo{background:#F1EADB;color:var(--sub)}
+  .tag.now{background:var(--sun-soft);color:#96690A}
+  .tag.ok{background:var(--mint-soft);color:#1D7A61}
+  .tag.warn{background:var(--danger-soft);color:#A33B33}
+  .link{margin-left:auto;font-size:12px;color:#8A6A10;flex:none}
+  .note{font-size:11.5px;color:var(--sub);margin-top:6px;line-height:1.65}
+  .note.warn{color:#A33B33;background:var(--danger-soft);border-radius:10px;padding:8px 10px;margin-top:9px}
+
+  .page-summary{background:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 8px 20px rgba(52,44,30,.05);margin-bottom:12px}
+  .page-summary .ps-row{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .page-summary b{font-size:13px}
+  .page-summary span{font-size:11px;color:var(--sub)}
+  .bar{height:8px;border-radius:99px;background:#F1EADB;overflow:hidden;margin-top:8px}
+  .bar i{display:block;height:100%;border-radius:99px;background:var(--mint);transition:width .35s ease}
+
+  /* -------- 资料库 -------- */
+  .mat-card{background:#fff;border-radius:18px;padding:13px 14px;box-shadow:0 6px 16px rgba(52,44,30,.05);margin-bottom:11px;border:2px solid transparent}
+  .mat-card.spot{border-color:var(--sun)}
+  .mat-title{font-size:13.5px;font-weight:700;line-height:1.4}
+  .mat-meta{font-size:10.5px;color:var(--sub);margin-top:3px;line-height:1.5}
+  .mat-tags{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
+  .mini-tag{font-size:9.5px;border-radius:999px;padding:2px 8px;background:#F4EEDF;color:#8C7A55;white-space:nowrap}
+  .mini-tag.warn{background:var(--danger-soft);color:#A33B33}
+  .mini-tag.ok{background:var(--mint-soft);color:#1D7A61}
+  .mini-tag.sun{background:var(--sun-soft);color:#96690A;font-weight:700}
+  .mat-thumbs{display:flex;gap:5px;margin-top:8px;align-items:center}
+  .mat-thumbs .pg{width:34px;height:46px;border-radius:4px}
+  .mat-thumbs .pg .num{font-size:5px}
+  .mat-thumbs .more{width:26px;height:46px;border-radius:6px;background:#F6EEDD;color:#9A8B72;display:grid;place-items:center;font-size:8.5px;font-weight:700}
+  .mat-ops{display:flex;gap:7px;margin-top:9px}
+  .mat-ops .go{background:var(--sun);border-radius:11px;padding:8px 12px;font-size:11.5px;font-weight:700;box-shadow:0 4px 10px rgba(255,185,50,.22)}
+  .mat-ops .ghost{border:1px solid var(--line);border-radius:11px;padding:8px 10px;font-size:11px;color:var(--sub);background:#fff}
+
+  .vec-banner{display:none;background:#FFFDF4;border:1.5px solid var(--sun);border-radius:16px;padding:11px 12px;margin-bottom:12px;font-size:11.5px;color:#8A6A10;line-height:1.6}
+  .vec-banner.show{display:block}
+  .vec-banner b{font-size:12px;color:#5F4A0E}
+  .vec-note{font-size:10.5px;margin-top:3px;color:#A79262;line-height:1.5}
+
+  /* -------- 假教材页 -------- */
+  .pg{position:relative;background:#FFFEFB;border:1px solid #E9DFCC;overflow:hidden;flex:none}
+  .pg .ph{height:9%;background:#F3E9D4;margin:6% 8% 4%;border-radius:2px}
+  .pg .ln{height:3.4%;border-radius:2px;background:#EDE4D2;margin:3.2% 8%}
+  .pg .ln.s{width:46%}
+  .pg .ln.m{width:64%}
+  .pg .blk{height:16%;background:#F7F1E2;border-radius:3px;margin:5% 8%}
+  .pg .tzg{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;margin:6% 8%}
+  .pg .tzg i{aspect-ratio:1;border:1px solid #E8CDBD;border-radius:1px;display:block}
+  .pg .num{position:absolute;right:5%;bottom:4%;font-size:7px;color:#C9BBA1}
+
+  /* -------- 预览页 -------- */
+  .mat-head{padding:8px 18px 2px}
+  .mat-head b{font-size:15px;line-height:1.4}
+  .mat-head small{display:block;font-size:11px;color:var(--sub);margin-top:2px}
+  .progress-card{
+    margin:10px 16px 4px;background:#fff;border-radius:18px;padding:13px 14px;
+    box-shadow:0 8px 20px rgba(52,44,30,.06);
+  }
+  .progress-card .row1{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .progress-card .row1 b{font-size:14px}
+  .progress-card .row1 span{font-size:11px;color:var(--sub);margin-left:auto}
+  .bulk{
+    margin-top:9px;width:100%;border:1.5px dashed #E4D6B8;border-radius:11px;padding:8px;
+    font-size:11.5px;color:#8A6A10;background:#FFFDF6;
+  }
+  .pages{padding:8px 16px 20px;display:flex;flex-direction:column;gap:10px}
+  .page-card{
+    display:flex;gap:12px;background:#fff;border-radius:18px;padding:11px;
+    box-shadow:0 6px 16px rgba(52,44,30,.05);border:2px solid transparent;transition:.15s;
+  }
+  .page-card.now{border-color:var(--sun);background:#FFFDF4}
+  .page-card.done .pg{opacity:.72}
+  .page-card .pg{width:84px;height:113px;border-radius:7px;box-shadow:0 3px 9px rgba(52,44,30,.10)}
+  .p-info{flex:1;min-width:0;display:flex;flex-direction:column}
+  .p-top{display:flex;align-items:center;gap:8px}
+  .p-top b{font-size:13.5px}
+  .p-top .pill{margin-left:auto;font-size:10px;padding:2px 8px;border-radius:999px}
+  .pill.todo{background:#F1EADB;color:var(--sub)}
+  .pill.now{background:var(--sun-soft);color:#96690A;font-weight:700}
+  .pill.done{background:var(--mint-soft);color:#1D7A61;font-weight:700}
+  .p-sub{font-size:10.5px;color:var(--sub);margin-top:3px;line-height:1.5}
+  .p-ops{margin-top:auto;display:flex;gap:6px}
+  .p-ops button{
+    flex:1;border-radius:10px;padding:7px 4px;font-size:11.5px;background:#F7F2E7;color:var(--sub);
+    border:1.5px solid transparent;
+  }
+  .p-ops button.on{background:var(--sun);color:#3A2A10;font-weight:700;border-color:transparent}
+  .p-ops button.donemark{background:var(--mint);color:#fff;font-weight:700}
+  .thumb-btn{position:relative;flex:none;border-radius:8px;overflow:hidden;padding:0;display:block;cursor:zoom-in}
+  .thumb-btn .pg{border-radius:7px}
+  .zoom{
+    position:absolute;right:4px;bottom:4px;background:rgba(36,48,67,.68);color:#fff;
+    font-size:9px;border-radius:6px;padding:2px 5px;letter-spacing:.2px;
+  }
+  .more-pages{text-align:center;font-size:10.5px;color:#A79262;padding:6px 0 2px}
+  .toast{
+    position:absolute;left:50%;bottom:22px;transform:translateX(-50%);
+    background:#243043;color:#fff;font-size:12px;border-radius:12px;padding:9px 14px;
+    max-width:320px;text-align:center;opacity:0;transition:.2s;pointer-events:none;line-height:1.5;z-index:40;
+  }
+  .toast.show{opacity:1}
+
+  /* -------- 页查看器 -------- */
+  .viewer{
+    position:absolute;inset:0;background:#F1E9DA;z-index:25;display:flex;flex-direction:column;
+    transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);
+  }
+  .viewer.open{transform:none}
+  .v-head{display:flex;align-items:center;gap:10px;padding:16px 16px 4px}
+  .v-head .v-title{min-width:0}
+  .v-head .v-title b{display:block;font-size:14px;line-height:1.3}
+  .v-head .v-title span{display:block;font-size:10.5px;color:var(--sub);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .v-pill{margin-left:auto;font-size:10.5px;padding:3px 10px;border-radius:999px;flex:none}
+  .v-pill.todo{background:#fff;color:var(--sub)}
+  .v-pill.now{background:var(--sun-soft);color:#96690A;font-weight:700}
+  .v-pill.done{background:var(--mint-soft);color:#1D7A61;font-weight:700}
+  .v-stage{flex:1;min-height:0;display:flex;padding:8px 30px 10px}
+  .v-paper{
+    flex:1;background:#FFFEFB;border:1px solid #E9DFCC;border-radius:10px;
+    box-shadow:0 22px 44px rgba(52,44,30,.18);overflow:hidden;padding:7% 8%;
+    display:flex;flex-direction:column;gap:3%;position:relative;
+  }
+  .vp-head{display:flex;align-items:baseline;gap:8px}
+  .vp-head b{font-size:12px;color:#6B5B3E;letter-spacing:.5px}
+  .vp-head span{font-size:8px;color:#B3A489}
+  .vp-line{height:6px;border-radius:3px;background:#EDE4D2}
+  .vp-line.s{width:52%}
+  .vp-tzg{display:grid;grid-template-columns:repeat(8,1fr);gap:3px}
+  .vp-tzg i{
+    aspect-ratio:1;border:1px solid #E8C4B2;border-radius:2px;display:block;
+    background:
+      linear-gradient(to right, transparent calc(50% - .5px), #F3D9CC calc(50% - .5px), #F3D9CC calc(50% + .5px), transparent calc(50% + .5px)),
+      linear-gradient(to bottom, transparent calc(50% - .5px), #F3D9CC calc(50% - .5px), #F3D9CC calc(50% + .5px), transparent calc(50% + .5px));
+  }
+  .vp-cover{height:42%;border-radius:4px;background:linear-gradient(160deg,#F6EBD2,#FBF4E2);border:1px solid #EADFC8;margin-top:6%}
+  .vp-tocrow{display:flex;align-items:center;gap:6px}
+  .vp-tocrow span{height:5px;border-radius:2px;background:#EDE4D2;flex:none}
+  .vp-tocrow i{flex:1;border-bottom:1px dotted #D9CBB0;height:1px}
+  .vp-tocrow b{font-size:7px;color:#B3A489;font-weight:600}
+  .vp-foot{position:absolute;right:6%;bottom:4%;font-size:8px;color:#C9BBA1}
+  .v-sheet{background:var(--cream);border-radius:22px 22px 0 0;box-shadow:0 -8px 24px rgba(52,44,30,.10);padding:12px 16px 18px}
+  .status-row{display:flex;gap:6px;background:#F1EADB;border-radius:14px;padding:4px}
+  .status-row button{flex:1;border-radius:11px;padding:8px 4px;font-size:12px;color:var(--sub)}
+  .status-row button.on{background:#fff;font-weight:700;color:var(--ink);box-shadow:0 3px 8px rgba(52,44,30,.10)}
+  .status-row button.on.now{background:var(--sun-soft);color:#96690A}
+  .status-row button.on.done{background:var(--mint-soft);color:#1D7A61}
+  .pager{display:flex;align-items:center;gap:8px;margin-top:10px}
+  .pager button{flex:1;background:#fff;border-radius:12px;padding:9px;font-size:12px;color:var(--ink);border:1px solid var(--line)}
+  .pager button:disabled{opacity:.35}
+  .pager .at{flex:none;font-size:11px;color:var(--sub);padding:0 2px;white-space:nowrap}
+  .auto{display:flex;align-items:center;gap:6px;justify-content:center;margin-top:9px;font-size:10.5px;color:var(--sub);cursor:pointer}
+  .auto input{accent-color:var(--mint)}
+
+  /* -------- 弹层 -------- */
+  .mask{
+    position:absolute;inset:0;background:rgba(30,26,18,.38);z-index:30;
+    display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .2s;
+  }
+  .mask.show{opacity:1;pointer-events:auto}
+  .sheet{
+    width:100%;background:var(--cream);border-radius:24px 24px 0 0;padding:18px 18px 22px;
+    transform:translateY(18px);transition:transform .22s ease;box-shadow:0 -10px 30px rgba(30,24,12,.18);
+  }
+  .mask.show .sheet{transform:none}
+  .sheet-icon{width:38px;height:38px;border-radius:12px;background:var(--sun-soft);color:#96690A;display:grid;place-items:center;font-size:18px;font-weight:800;margin-bottom:9px}
+  .sheet h3{font-size:16px;margin-bottom:5px}
+  .sheet p{font-size:11.5px;color:var(--sub);line-height:1.65}
+  .sheet .btn-primary,.sheet .btn-ghost{width:100%;margin-top:9px}
+  .btn-text{display:block;width:100%;margin-top:9px;font-size:11.5px;color:var(--sub);text-align:center}
+  .opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:11px 12px;margin-top:8px}
+  .opt.on{border-color:var(--sun);background:#FFFDF4}
+  .opt b{font-size:13px}
+  .opt small{display:block;color:var(--sub);font-size:10.5px;margin-top:2px;line-height:1.5}
+  .sheet-warn{display:none;background:var(--danger-soft);color:#A33B33;border-radius:10px;padding:8px 10px;font-size:10.5px;line-height:1.6;margin-top:8px}
+  .sheet-warn.show{display:block}
+  .btn-primary{
+    background:var(--sun);border-radius:14px;padding:11px 10px;font-size:13px;font-weight:700;
+    box-shadow:0 6px 14px rgba(255,185,50,.30);
+  }
+  .btn-ghost{
+    background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 10px;
+    font-size:12.5px;color:var(--sub);
+  }
+  .hintline{display:flex;gap:7px;align-items:flex-start;background:var(--sky-soft);border-radius:14px;padding:10px 12px;font-size:11px;color:#3E6DB6;line-height:1.6;margin-bottom:11px}
+
+  /* -------- 决策清单 -------- */
+  .notes{
+    width:330px;background:#FFFDF8;border:1px solid #E7DECB;border-radius:20px;padding:20px 20px 18px;
+    box-shadow:0 14px 32px rgba(52,44,30,.08);font-size:12.5px;position:sticky;top:24px;
+  }
+  .notes h2{font-size:15px;margin-bottom:4px}
+  .notes .sub{font-size:11px;color:var(--sub);margin-bottom:10px}
+  .sim{background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 10px;margin-bottom:8px}
+  .sim span{display:block;font-size:10.5px;color:var(--sub);margin-bottom:6px}
+  .sim-btns{display:flex;gap:4px;background:#F1EADB;border-radius:9px;padding:3px}
+  .sim-btns button{flex:1;border-radius:7px;padding:5px;font-size:11px;color:var(--sub)}
+  .sim-btns button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 2px 6px rgba(52,44,30,.10)}
+  .demo-btn{
+    width:100%;background:#fff;border:1.5px dashed #E4D6B8;border-radius:10px;padding:7px;
+    font-size:11.5px;color:#8A6A10;margin-bottom:8px;
+  }
+  .notes .item{padding:10px 0;border-top:1px dashed #EDE2CC;display:flex;gap:9px}
+  .notes .item:first-of-type{border-top:0}
+  .notes .no{
+    flex:none;width:20px;height:20px;border-radius:7px;background:var(--sun);color:#3A2A10;
+    font-size:11px;font-weight:800;display:grid;place-items:center;margin-top:1px;
+  }
+  .notes b{font-size:12.5px}
+  .notes p{font-size:11.5px;color:var(--sub);margin-top:3px;line-height:1.65}
+  .notes .rec{color:#1D7A61;background:var(--mint-soft);border-radius:7px;padding:1px 6px;font-size:10.5px;white-space:nowrap}
+  .notes .ask{color:#96690A;background:var(--sun-soft);border-radius:7px;padding:1px 6px;font-size:10.5px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand"><span class="logo">AI</span> AI Hub · 儿童学习 <span style="color:#7E8CA0;font-weight:400">/ 重建向量预检 + 页查看器（原型）</span></div>
+  <div class="hint">A 先点「重建向量」 · B 点任一缩略图看大图</div>
+</div>
+
+<div class="stage">
+  <!-- ===================== A 资料库：重建向量预检 ===================== -->
+  <div class="phone-wrap">
+    <div class="phone"><div class="phone-body" id="phoneA">
+      <div class="ph-head">
+        <div class="icon-btn">‹</div>
+        <div><h1>资料库</h1><p>小满 · 语文 · 一年级上册</p></div>
+        <div class="right"><button class="chip-btn" onclick="openRebuild()">重建向量</button></div>
+      </div>
+      <div class="scroll">
+        <div class="seg">
+          <button class="on">语文<small>6 份材料</small></button>
+          <button>数学<small>4 份材料</small></button>
+          <button>英语<small>5 份材料</small></button>
+        </div>
+
+        <div class="page-summary">
+          <div class="ps-row"><b>向量状态</b><span id="vecState">1 份材料缺 12 段向量 · 其余就绪</span></div>
+          <div class="bar"><i id="vecBarA" style="width:94%"></i></div>
+        </div>
+
+        <div class="vec-banner" id="vecBanner"></div>
+
+        <div class="mat-card spot">
+          <div class="mat-title">26秋一年级上册语文《王朝霞S级默写》</div>
+          <div class="mat-meta">图片版 PDF · 160 页 · 目录未识别</div>
+          <div class="mat-tags"><span class="mini-tag warn">按页标进度</span><span class="mini-tag ok">已学完 2/160</span></div>
+          <div class="mat-thumbs">
+            <div class="pg"><div class="ph"></div><div class="blk" style="height:34%;margin-top:10%"></div><div class="ln m"></div><div class="num">P1</div></div>
+            <div class="pg"><div class="ph"></div><div class="ln"></div><div class="ln m"></div><div class="ln s"></div><div class="ln"></div><div class="num">P2</div></div>
+            <div class="pg"><div class="ph"></div><div class="tzg"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="ln s"></div><div class="num">P3</div></div>
+            <div class="more">+157</div>
+          </div>
+          <div class="mat-ops">
+            <button class="go" onclick="pulseB()">翻源资料 · 按页标</button>
+            <button class="ghost">更多</button>
+          </div>
+        </div>
+
+        <div class="mat-card">
+          <div class="mat-title">识字表（图片 12 张）</div>
+          <div class="mat-meta">一年级上册 · 12 页</div>
+          <div class="mat-tags"><span class="mini-tag ok">已识别单元</span><span class="mini-tag">识字一</span></div>
+          <div class="mat-ops"><button class="ghost">看单元</button><button class="ghost">翻源资料</button></div>
+        </div>
+
+        <div class="mat-card">
+          <div class="mat-title">拼音练习.docx</div>
+          <div class="mat-meta">文字材料 · 8 段</div>
+          <div class="mat-tags"><span class="mini-tag ok">已识别单元</span><span class="mini-tag">汉语拼音</span></div>
+        </div>
+      </div>
+      <div class="toast" id="toastA"></div>
+
+      <!-- 弹层：未配置向量模型 -->
+      <div class="mask" id="maskConfig">
+        <div class="sheet">
+          <div class="sheet-icon">!</div>
+          <h3>还没有配置向量模型</h3>
+          <p>「重建向量」要先用上 Embedding 模型（模型配置 → 用途「向量模型」）。现在直接重建只能做文字识别（OCR），不会产生向量，按意思搜仍然用不了。</p>
+          <button class="btn-primary" onclick="goConfig()">去配置向量模型</button>
+          <button class="btn-ghost" onclick="showMask('maskOcr')">先只重新识别文字（OCR）</button>
+          <button class="btn-text" onclick="hideMasks()">取消</button>
+        </div>
+      </div>
+
+      <!-- 弹层：只做 OCR 的二次确认 -->
+      <div class="mask" id="maskOcr">
+        <div class="sheet">
+          <h3>只做 OCR，不建向量？</h3>
+          <p>会整本重新识别《王朝霞S级默写》160 页，约 10 分钟。文字与分页会更新，但向量仍是 0；关键词检索不受影响，按意思搜用不了。</p>
+          <button class="btn-primary" onclick="runOcr()">仍要重新识别（约 10 分钟）</button>
+          <button class="btn-text" onclick="hideMasks()">算了</button>
+        </div>
+      </div>
+
+      <!-- 弹层：已配置时的两种重建方式 -->
+      <div class="mask" id="maskMode">
+        <div class="sheet">
+          <h3>重建向量</h3>
+          <p id="modeIntro">已读到向量模型；检测到 1 份材料缺 12 段向量（共 215 段）。</p>
+          <button class="opt on" id="optFill" onclick="pickMode('fill')">
+            <b>只补缺失的向量</b>
+            <small>不重跑 OCR，几秒完成；不会重置分页与页状态（推荐）</small>
+          </button>
+          <button class="opt" id="optFull" onclick="pickMode('full')">
+            <b>整本重新识别（OCR + 重新嵌入）</b>
+            <small>扫描件约 10 分钟；会重跑逐页 OCR；一次性嵌入容易触发 429</small>
+          </button>
+          <div class="sheet-warn" id="warnFull">整本重建会连续发大量嵌入请求，之前实测撞过 429 限流，最后还得用增量脚本补。只缺向量时别选这个。</div>
+          <button class="btn-primary" id="startModeBtn" onclick="startMode()">开始补齐向量</button>
+          <button class="btn-text" onclick="hideMasks()">取消</button>
+        </div>
+      </div>
+    </div></div>
+    <div class="cap">A · 点「重建向量」先读配置：没配就只提示，不偷偷跑 OCR</div>
+  </div>
+
+  <!-- ===================== B 源资料预览 + 页查看器 ===================== -->
+  <div class="phone-wrap">
+    <div class="phone"><div class="phone-body" id="phoneB">
+      <div class="ph-head">
+        <div class="icon-btn">‹</div>
+        <div><h1>源资料预览</h1><p>点缩略图看大图，翻一页标一页</p></div>
+        <div class="right"><span class="chip">160 页</span></div>
+      </div>
+      <div class="mat-head">
+        <b>26秋一年级上册语文《王朝霞S级默写》</b>
+        <small>语文 · 图片版 PDF · 目录没认出来，按页跟进度</small>
+      </div>
+      <div class="progress-card">
+        <div class="row1"><b>已学完 <span id="doneB" style="font-size:14px;font-weight:700;color:#1D7A61">2</span> / 160 页</b><span id="nowB">学习中：第 4 页</span></div>
+        <div class="bar"><i id="barB" style="width:1.3%"></i></div>
+        <button class="bulk" id="bulkBtn">第 4 页及以前都标学完</button>
+      </div>
+      <div class="scroll" id="pages" style="padding-top:8px"></div>
+      <div class="toast" id="toastB"></div>
+
+      <!-- 页查看器 -->
+      <div class="viewer" id="viewer">
+        <div class="v-head">
+          <button class="icon-btn" onclick="closeViewer()">✕</button>
+          <div class="v-title"><b id="vPage">第 4 / 160 页</b><span>26秋一年级上册语文《王朝霞S级默写》</span></div>
+          <span class="v-pill now" id="vPill">学习中</span>
+        </div>
+        <div class="v-stage"><div id="vPaperWrap" style="flex:1;display:flex;min-height:0"></div></div>
+        <div class="v-sheet">
+          <div class="status-row">
+            <button data-vstatus="todo" onclick="setViewerStatus('todo')">未学习</button>
+            <button data-vstatus="now" class="on now" onclick="setViewerStatus('now')">学习中</button>
+            <button data-vstatus="done" onclick="setViewerStatus('done')">已学完</button>
+          </div>
+          <div class="pager">
+            <button id="prevBtn" onclick="viewerStep(-1)">‹ 上一页</button>
+            <span class="at" id="vPager">第 4 / 160 页</span>
+            <button id="nextBtn" onclick="viewerStep(1)">下一页 ›</button>
+          </div>
+          <label class="auto"><input type="checkbox" id="autoNext" checked> 标完自动翻下一页</label>
+        </div>
+      </div>
+    </div></div>
+    <div class="cap">B · 缩略图点开大图：上一页/下一页、就地改三态，列表和汇总立刻同步</div>
+  </div>
+
+  <!-- ===================== C 目录认不出：默认入口 ===================== -->
+  <div class="phone-wrap">
+    <div class="phone"><div class="phone-body" id="phoneC">
+      <div class="ph-head">
+        <div class="icon-btn">‹</div>
+        <div><h1>资料库</h1><p>材料卡：默认跟进度方式</p></div>
+        <div class="right"><span class="chip">6 份</span></div>
+      </div>
+      <div class="scroll">
+        <div class="hintline" style="background:var(--sun-soft);color:#8A6A10"><span>i</span><span>目录识别结果决定默认：认不出 → 按页标；认出了 → 按单元。每份材料可单独切换。</span></div>
+
+        <div class="card" style="border:2px solid var(--sun)">
+          <div class="card-head"><b>26秋一年级上册语文《王朝霞S级默写》</b><span class="tag warn">目录未识别</span></div>
+          <div class="note">扫描件没有清晰目录页，AI 没有编造单元。默认走「按页标进度」——不用每次再选，直接点进去逐页标。</div>
+          <div class="mat-thumbs">
+            <div class="pg"><div class="ph"></div><div class="blk" style="height:34%;margin-top:10%"></div><div class="num">P1</div></div>
+            <div class="pg"><div class="ph"></div><div class="ln"></div><div class="ln m"></div><div class="ln s"></div><div class="num">P2</div></div>
+            <div class="pg"><div class="ph"></div><div class="tzg"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="num">P3</div></div>
+            <div class="more">+157</div>
+          </div>
+          <div class="mat-ops">
+            <button class="go" onclick="pulseB()">翻源资料 · 按页标进度</button>
+            <button class="ghost">切换</button>
+          </div>
+          <div class="note" style="margin-top:8px">已标：已学完 <b id="doneC" style="color:#1D7A61">2</b> 页 · 学习中 <b id="nowC" style="color:#96690A">第 4 页</b>；练习范围默认跟着这些页走，未学习的页不参与。</div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><b>识字表（图片 12 张）</b><span class="tag ok">目录已识别</span></div>
+          <div class="note">认出了目录：默认按单元跟进度（识字一 → 课文 → …），也可以手动切到按页。</div>
+          <div class="mat-ops"><button class="ghost">看单元</button><button class="ghost">翻源资料</button></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><b>默认规则（自动，不用问）</b></div>
+          <div class="note">上传后自动试一次识目录：<br>· 认出了 → 默认按单元<br>· 认不出 → 默认按页标（就是这一项）<br>· 想换随时在材料卡上切，互不影响。</div>
+        </div>
+      </div>
+    </div></div>
+    <div class="cap">C · 目录认不出，卡片默认就给「按页标进度」，不再反复问</div>
+  </div>
+
+  <!-- ===================== 决策清单 ===================== -->
+  <aside class="notes">
+    <h2>待拍板 · 边界清单</h2>
+    <div class="sub">两条都先做成可点的样子；不同意的直接说，改完再开工。</div>
+
+    <div class="sim">
+      <span>模拟向量模型配置（点 A 屏「重建向量」生效）</span>
+      <div class="sim-btns">
+        <button class="on" id="simMissing" onclick="setSim('missing')">未配置</button>
+        <button id="simReady" onclick="setSim('ready')">已配置</button>
+      </div>
+    </div>
+    <button class="demo-btn" onclick="openRebuild()">▶ 在 A 屏点一次「重建向量」</button>
+    <button class="demo-btn" onclick="openViewerFromNotes()">▶ 在 B 屏打开页查看器</button>
+
+    <div class="item"><span class="no">1</span><div>
+      <b>重建向量先查配置</b><br><span class="rec">建议</span>
+      <p>没配向量模型时只弹提示：「去配置」为主；另留「先只重新识别（OCR，不做向量）」并二次确认，明确 OCR 不产生向量。不偷偷替家长跑整本 OCR。</p>
+    </div></div>
+
+    <div class="item"><span class="no">2</span><div>
+      <b>已配置时「重建向量」= 只补缺向量</b><br><span class="rec">建议</span>
+      <p>缺向量才补，不重跑 OCR，秒级完成，也不会撞 429。整本重建（OCR+重嵌）降为第二选项，写清「约 10 分钟、会重置分页」。这就是 12 月 1 日那次的教训。</p>
+    </div></div>
+
+    <div class="item"><span class="no">3</span><div>
+      <b>查看器怎么翻</b><br><span class="rec">已按你的口径</span>
+      <p>点缩略图打开大图；「上一页 / 下一页」+ 左右滑都能翻；顶部显示第 N / 160 页。160 页要不要再加「跳到第几页」？<span class="ask">待拍板</span></p>
+    </div></div>
+
+    <div class="item"><span class="no">4</span><div>
+      <b>查看内改状态，即时同步</b><br><span class="rec">已按你的口径</span>
+      <p>未学习 / 学习中 / 已学完三态，改完列表 pill、顶部汇总、批量按钮全部跟着变。「标完自动下一页」默认开，可关。</p>
+    </div></div>
+
+    <div class="item"><span class="no">5</span><div>
+      <b>目录认不出 → 默认按页标</b><br><span class="rec">已按你的口径</span>
+      <p>材料卡直接给「按页标进度」并带标记；出题范围默认 = 已学完 + 学习中页。以后若认出目录，可切回单元。</p>
+    </div></div>
+
+    <div class="item"><span class="no">6</span><div>
+      <b>大图与缩略图从哪来</b><br><span class="rec">现状可用</span>
+      <p>PDF 生产端 poppler 逐页转图（110dpi）；图片教材用原图；纯文字材料没有图就显示文字页。转图没完成时占位并自动刷新，不影响打标。</p>
+    </div></div>
+  </aside>
+</div>
+
+<script>
+  /* ================= B 屏：160 页状态 ================= */
+  const TOTAL = 160;
+  const state = new Array(TOTAL).fill('todo');
+  state[0] = 'done'; state[1] = 'done'; state[3] = 'now';
+
+  const LABEL = { todo: '未学习', now: '学习中', done: '已学完' };
+  const SUBS = ['封面 · 一年级上册', '目录', '默写（一）· 看拼音写词语', '默写（二）', '默写（三）', '第一单元练习', '期中测评', '默写（四）', '默写（五）', '期末测评'];
+
+  function kindOf(i){ return i === 0 ? 'cover' : i === 1 ? 'toc' : 'practice'; }
+  function subOf(i){ return SUBS[i] || ('第 ' + (i + 1) + ' 页 · 默写练习'); }
+
+  function thumbHTML(i){
+    const kind = kindOf(i);
+    let body = '';
+    if (kind === 'cover') body = '<div class="blk" style="height:38%;margin-top:10%"></div><div class="ln m"></div><div class="ln s"></div>';
+    else if (kind === 'toc') body = '<div class="ln"></div><div class="ln m"></div><div class="ln s"></div><div class="ln"></div><div class="ln m"></div><div class="ln s"></div>';
+    else body = '<div class="tzg"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="ln m"></div><div class="ln"></div><div class="ln s"></div>';
+    return '<div class="pg"><div class="ph"></div>' + body + '<div class="num">P' + (i + 1) + '</div></div>';
+  }
+
+  function bigPageHTML(i){
+    const kind = kindOf(i);
+    if (kind === 'cover') {
+      return '<div class="v-paper"><div class="vp-head"><b>一年级上册</b><span>语文 · 默写</span></div>' +
+        '<div class="vp-cover"></div><div class="vp-line"></div><div class="vp-line s"></div><div class="vp-foot">第 ' + (i + 1) + ' 页</div></div>';
+    }
+    if (kind === 'toc') {
+      let rows = '';
+      const items = [['默写（一）', 3], ['默写（二）', 9], ['第一单元练习', 15], ['默写（三）', 21], ['期中测评', 30], ['默写（四）', 36]];
+      for (const it of items) {
+        rows += '<div class="vp-tocrow"><span style="width:34%"></span><i></i><b>' + it[1] + '</b></div>';
+      }
+      return '<div class="v-paper"><div class="vp-head"><b>目 录</b><span>一年级上册</span></div>' + rows + '<div class="vp-foot">第 ' + (i + 1) + ' 页</div></div>';
+    }
+    let cells = '';
+    for (let k = 0; k < 24; k++) cells += '<i></i>';
+    return '<div class="v-paper"><div class="vp-head"><b>默写（一）</b><span>看拼音，写词语</span></div>' +
+      '<div class="vp-tzg">' + cells + '</div><div class="vp-line"></div><div class="vp-tzg">' + cells + '</div>' +
+      '<div class="vp-line s"></div><div class="vp-foot">第 ' + (i + 1) + ' 页</div></div>';
+  }
+
+  const pagesEl = document.getElementById('pages');
+  const toastBEl = document.getElementById('toastB');
+  let toastBTimer = 0;
+  function toastB(text){
+    toastBEl.textContent = text;
+    toastBEl.classList.add('show');
+    clearTimeout(toastBTimer);
+    toastBTimer = setTimeout(function(){ toastBEl.classList.remove('show'); }, 2200);
+  }
+
+  function doneCount(){ return state.filter(function(s){ return s === 'done'; }).length; }
+  function nowPages(){ return state.map(function(s, i){ return s === 'now' ? i + 1 : 0; }).filter(Boolean); }
+
+  function renderList(){
+    let html = '';
+    for (let i = 0; i < 10; i++) {
+      const s = state[i];
+      html += '<div class="page-card ' + s + '">' +
+        '<button class="thumb-btn" data-page="' + i + '" title="查看第 ' + (i + 1) + ' 页大图">' + thumbHTML(i) + '<span class="zoom">查看</span></button>' +
+        '<div class="p-info">' +
+          '<div class="p-top"><b>第 ' + (i + 1) + ' 页</b><span class="pill ' + s + '">' + LABEL[s] + '</span></div>' +
+          '<div class="p-sub">' + subOf(i) + '</div>' +
+          '<div class="p-ops">' +
+            '<button data-act="now" data-page="' + i + '" class="' + (s === 'now' ? 'on' : '') + '">学习中</button>' +
+            '<button data-act="done" data-page="' + i + '" class="' + (s === 'done' ? 'donemark' : '') + '">已学完</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }
+    html += '<div class="more-pages">还有 ' + (TOTAL - 10) + ' 页 · 点缩略图逐页查看、就地打标</div>';
+    pagesEl.innerHTML = html;
+  }
+
+  function syncSummary(){
+    const done = doneCount();
+    const now = nowPages();
+    document.getElementById('doneB').textContent = done;
+    document.getElementById('barB').style.width = Math.max(0.6, done / TOTAL * 100) + '%';
+    document.getElementById('nowB').textContent = now.length
+      ? '学习中：第 ' + now.slice(0, 6).join('、') + ' 页' + (now.length > 6 ? ' 等' : '')
+      : '还没有标学习中的页';
+    const upto = now.length ? Math.max.apply(null, now) : 1;
+    document.getElementById('bulkBtn').textContent = '第 ' + upto + ' 页及以前都标学完';
+    const doneC = document.getElementById('doneC');
+    if (doneC) doneC.textContent = done;
+    const nowC = document.getElementById('nowC');
+    if (nowC) nowC.textContent = now.length ? '第 ' + now.slice(0, 4).join('、') + ' 页' : '—';
+  }
+
+  function toggleStatus(i, target){
+    const next = state[i] === target ? 'todo' : target;
+    state[i] = next;
+    toastB(next === 'todo'
+      ? '第 ' + (i + 1) + ' 页取消「' + LABEL[target] + '」'
+      : '第 ' + (i + 1) + ' 页标为「' + LABEL[target] + '」，其他页不变');
+    syncAll();
+  }
+
+  /* ---------- 页查看器 ---------- */
+  let viewerPage = 0;
+  let viewerOpen = false;
+
+  function openViewer(p){
+    viewerPage = p;
+    viewerOpen = true;
+    document.getElementById('viewer').classList.add('open');
+    renderViewer();
+  }
+  function closeViewer(){
+    viewerOpen = false;
+    document.getElementById('viewer').classList.remove('open');
+  }
+  function renderViewer(){
+    const s = state[viewerPage];
+    const at = '第 ' + (viewerPage + 1) + ' / ' + TOTAL + ' 页';
+    document.getElementById('vPage').textContent = at;
+    document.getElementById('vPager').textContent = '第 ' + (viewerPage + 1) + ' / ' + TOTAL + ' 页';
+    const pill = document.getElementById('vPill');
+    pill.textContent = LABEL[s];
+    pill.className = 'v-pill ' + s;
+    document.getElementById('vPaperWrap').innerHTML = bigPageHTML(viewerPage);
+    document.querySelectorAll('[data-vstatus]').forEach(function(btn){
+      const on = btn.dataset.vstatus === s;
+      btn.className = on ? 'on ' + s : '';
+    });
+    document.getElementById('prevBtn').disabled = viewerPage === 0;
+    document.getElementById('nextBtn').disabled = viewerPage === TOTAL - 1;
+  }
+  function viewerStep(delta){
+    const next = viewerPage + delta;
+    if (next < 0 || next >= TOTAL) return;
+    viewerPage = next;
+    renderViewer();
+  }
+  function setViewerStatus(s){
+    state[viewerPage] = s;
+    syncAll();
+    renderViewer();
+    toastB('第 ' + (viewerPage + 1) + ' 页改为「' + LABEL[s] + '」，已同步到列表');
+    const auto = document.getElementById('autoNext');
+    if (s !== 'todo' && auto && auto.checked && viewerPage < TOTAL - 1) {
+      setTimeout(function(){
+        if (!viewerOpen) return;
+        viewerPage += 1;
+        renderViewer();
+      }, 280);
+    }
+  }
+  function syncAll(){
+    renderList();
+    syncSummary();
+  }
+
+  pagesEl.addEventListener('click', function(e){
+    const thumb = e.target.closest('.thumb-btn');
+    if (thumb) { openViewer(Number(thumb.dataset.page)); return; }
+    const act = e.target.closest('button[data-act]');
+    if (act) { toggleStatus(Number(act.dataset.page), act.dataset.act); }
+  });
+
+  document.getElementById('bulkBtn').addEventListener('click', function(){
+    const now = nowPages();
+    const upto = now.length ? Math.max.apply(null, now) : 1;
+    let changed = 0;
+    for (let i = 0; i < upto; i++) {
+      if (state[i] === 'todo') { state[i] = 'done'; changed += 1; }
+    }
+    toastB(changed ? '第 1 ~ ' + upto + ' 页补标了 ' + changed + ' 页' : '这一段的页都标过了');
+    syncAll();
+  });
+
+  document.addEventListener('keydown', function(e){
+    if (!viewerOpen) return;
+    if (e.key === 'ArrowLeft') viewerStep(-1);
+    if (e.key === 'ArrowRight') viewerStep(1);
+    if (e.key === 'Escape') closeViewer();
+  });
+
+  /* ================= A 屏：重建向量预检 ================= */
+  let simConfig = 'missing';
+  let vecTimer = 0;
+
+  function setSim(v){
+    simConfig = v;
+    document.getElementById('simMissing').classList.toggle('on', v === 'missing');
+    document.getElementById('simReady').classList.toggle('on', v === 'ready');
+  }
+
+  function openRebuild(){
+    if (simConfig === 'missing') showMask('maskConfig');
+    else showMask('maskMode');
+  }
+  function showMask(id){
+    document.querySelectorAll('.mask').forEach(function(m){ m.classList.remove('show'); });
+    document.getElementById(id).classList.add('show');
+  }
+  function hideMasks(){
+    document.querySelectorAll('.mask').forEach(function(m){ m.classList.remove('show'); });
+  }
+  function goConfig(){
+    hideMasks();
+    toastA('演示：跳到 模型配置 → 用途「向量模型」');
+  }
+
+  let rebuildMode = 'fill';
+  function pickMode(m){
+    rebuildMode = m;
+    document.getElementById('optFill').classList.toggle('on', m === 'fill');
+    document.getElementById('optFull').classList.toggle('on', m === 'full');
+    document.getElementById('warnFull').classList.toggle('show', m === 'full');
+    document.getElementById('startModeBtn').textContent = m === 'fill' ? '开始补齐向量' : '仍要整本重建（约 10 分钟）';
+  }
+  function startMode(){
+    if (rebuildMode === 'fill') runFill();
+    else runFull();
+  }
+
+  const toastAEl = document.getElementById('toastA');
+  let toastATimer = 0;
+  function toastA(text){
+    toastAEl.textContent = text;
+    toastAEl.classList.add('show');
+    clearTimeout(toastATimer);
+    toastATimer = setTimeout(function(){ toastAEl.classList.remove('show'); }, 2400);
+  }
+
+  function showBanner(title, sub, color, pct){
+    const b = document.getElementById('vecBanner');
+    b.classList.add('show');
+    b.innerHTML = '<b>' + title + '</b><div class="vec-note" id="vecText">' + sub + '</div>' +
+      '<div class="bar" style="margin-top:7px"><i id="vecBar" style="width:' + pct + '%;background:' + color + '"></i></div>';
+    document.getElementById('vecState').textContent = '正在处理…';
+    document.getElementById('vecBarA').style.width = '94%';
+  }
+  function finishFill(){
+    clearInterval(vecTimer);
+    document.getElementById('vecBanner').innerHTML =
+      '<b style="color:#1D7A61">向量已补齐</b><div class="vec-note">12 段全部就绪；没有重跑 OCR，页状态没动。</div>' +
+      '<div class="bar" style="margin-top:7px"><i style="width:100%;background:var(--mint)"></i></div>';
+    document.getElementById('vecState').textContent = '语文 6 份材料 · 全部就绪（0 缺向量）';
+    document.getElementById('vecBarA').style.width = '100%';
+    toastA('向量已补齐，材料都就绪了');
+  }
+  function runFill(){
+    hideMasks();
+    showBanner('正在补齐缺失的向量…', '0 / 12 段 · 分批发送，慢一点不撞限流', 'var(--mint)', 4);
+    let sent = 0;
+    clearInterval(vecTimer);
+    vecTimer = setInterval(function(){
+      sent = Math.min(12, sent + 2);
+      const t = document.getElementById('vecText');
+      if (t) t.textContent = sent + ' / 12 段 · 分批发送，慢一点不撞限流';
+      const bar = document.getElementById('vecBar');
+      if (bar) bar.style.width = Math.max(4, Math.round(sent / 12 * 100)) + '%';
+      if (sent >= 12) finishFill();
+    }, 240);
+  }
+
+  function runOcr(){
+    hideMasks();
+    showBanner('正在重新识别文字（OCR）…', '第 1 / 160 页 · 不产生向量', 'var(--sun)', 3);
+    let p = 0;
+    clearInterval(vecTimer);
+    vecTimer = setInterval(function(){
+      p = Math.min(160, p + 16);
+      const t = document.getElementById('vecText');
+      if (t) t.textContent = '第 ' + p + ' / 160 页 · 不产生向量';
+      const bar = document.getElementById('vecBar');
+      if (bar) bar.style.width = Math.max(3, Math.round(p / 160 * 100)) + '%';
+      if (p >= 160) {
+        clearInterval(vecTimer);
+        document.getElementById('vecBanner').innerHTML =
+          '<b style="color:#A33B33">OCR 完成，但还没有向量</b><div class="vec-note">文字与分页已更新；缺向量模型，按意思搜仍不可用，关键词检索正常。</div>' +
+          '<div class="bar" style="margin-top:7px"><i style="width:100%;background:var(--sun)"></i></div>';
+        document.getElementById('vecState').textContent = '1 份材料缺 12 段向量 · 其余就绪';
+        toastA('只做了 OCR；配置向量模型后才能补向量');
+      }
+    }, 200);
+  }
+
+  function runFull(){
+    hideMasks();
+    showBanner('正在整本重新识别…', '逐页 OCR 第 1 / 160 页（演示加速）', 'var(--sun)', 3);
+    let p = 0;
+    clearInterval(vecTimer);
+    vecTimer = setInterval(function(){
+      p = Math.min(160, p + 16);
+      const t = document.getElementById('vecText');
+      if (t) t.textContent = '逐页 OCR 第 ' + p + ' / 160 页 · 完成后再重嵌（演示加速）';
+      const bar = document.getElementById('vecBar');
+      if (bar) bar.style.width = Math.max(3, Math.round(p / 160 * 100)) + '%';
+      if (p >= 160) {
+        clearInterval(vecTimer);
+        document.getElementById('vecBanner').innerHTML =
+          '<b style="color:#1D7A61">整本重建完成（演示加速）</b><div class="vec-note">演示里没跑满 10 分钟；真机上这步容易撞 429，所以平时只补缺向量。</div>' +
+          '<div class="bar" style="margin-top:7px"><i style="width:100%;background:var(--mint)"></i></div>';
+        document.getElementById('vecState').textContent = '语文 6 份材料 · 全部就绪（0 缺向量）';
+        document.getElementById('vecBarA').style.width = '100%';
+        toastA('整本重建完成（演示加速）');
+      }
+    }, 220);
+  }
+
+  document.querySelectorAll('.mask').forEach(function(m){
+    m.addEventListener('click', function(e){ if (e.target === m) hideMasks(); });
+  });
+
+  /* ---------- 通用 ---------- */
+  function pulseB(){
+    const phone = document.getElementById('phoneB');
+    phone.style.transition = 'box-shadow .2s';
+    phone.style.boxShadow = '0 0 0 4px var(--sun), 0 34px 70px rgba(40,32,20,.30)';
+    setTimeout(function(){ phone.style.boxShadow = ''; }, 900);
+  }
+  function openViewerFromNotes(){
+    pulseB();
+    openViewer(3);
+  }
+
+  syncAll();
+  setSim('missing');
+</script>
+</body>
+</html>

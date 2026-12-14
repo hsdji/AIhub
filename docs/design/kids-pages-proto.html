@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>源资料预览 · 按页打标原型</title>
+<style>
+  :root{
+    --cream:#FFF8EC; --paper:#FFFFFF; --ink:#243043; --sub:#6C7A8C; --line:#EDE6DA;
+    --sun:#FFC94A; --sun-soft:#FFF3D6; --mint:#4FC3A1; --mint-soft:#E4F6EF;
+    --sky:#6FA8FF; --sky-soft:#E8F0FF; --pink:#FF8FA8; --pink-soft:#FFE9EF;
+    --danger:#E5544B; --danger-soft:#FDEDEB;
+    --shadow:0 18px 40px rgba(52,44,30,.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{min-height:100%}
+  body{
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    color:var(--ink);background:#F3EDE1;line-height:1.55;-webkit-font-smoothing:antialiased;
+  }
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  .top{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:16px 30px;background:#242D3C;color:#fff;
+  }
+  .brand{display:flex;align-items:center;gap:12px;font-size:14px;letter-spacing:.4px}
+  .brand .logo{
+    display:inline-grid;place-items:center;width:34px;height:34px;border-radius:11px;
+    background:linear-gradient(135deg,var(--sun),#FF9E5E);color:#3A2A10;font-weight:800;font-size:13px;
+  }
+  .top .hint{font-size:12px;color:#AEBACB}
+  .stage{
+    display:flex;gap:26px;justify-content:center;align-items:flex-start;
+    padding:30px 20px 70px;flex-wrap:wrap;
+  }
+  .phone-wrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .phone{
+    width:392px;height:812px;border-radius:46px;background:#1F2733;padding:11px;
+    box-shadow:0 34px 70px rgba(40,32,20,.30);flex:none;
+  }
+  .phone-body{
+    width:100%;height:100%;border-radius:36px;background:var(--cream);
+    overflow:hidden;display:flex;flex-direction:column;position:relative;
+  }
+  .cap{font-size:12px;color:#8C8069;letter-spacing:.3px}
+  .ph-head{display:flex;align-items:center;gap:12px;padding:18px 18px 4px}
+  .icon-btn{
+    width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;
+    box-shadow:0 4px 12px rgba(52,44,30,.08);flex:none;font-size:20px;color:var(--ink);
+  }
+  .ph-head h1{font-size:18px}
+  .ph-head p{font-size:11.5px;color:var(--sub);margin-top:1px}
+  .ph-head .right{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .chip{font-size:11.5px;color:var(--sub);background:#fff;border-radius:999px;padding:7px 12px;box-shadow:0 3px 10px rgba(52,44,30,.06);white-space:nowrap}
+  .scroll{flex:1;overflow-y:auto;padding:4px 16px 26px;scrollbar-width:none}
+  .scroll::-webkit-scrollbar{display:none}
+  .seg{display:flex;gap:4px;background:#F1EADB;border-radius:16px;padding:4px;margin:10px 0 12px}
+  .seg button{flex:1;border-radius:12px;padding:7px 4px;font-size:12.5px;color:var(--sub);line-height:1.3}
+  .seg button small{display:block;font-size:9.5px;margin-top:1px;opacity:.9}
+  .seg button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 4px 10px rgba(52,44,30,.08)}
+
+  .card{background:#fff;border-radius:20px;padding:14px 15px;box-shadow:0 8px 20px rgba(52,44,30,.05);margin-bottom:12px}
+  .card-head{display:flex;align-items:center;gap:8px}
+  .card-head b{font-size:14px}
+  .tag{font-size:10.5px;padding:2px 9px;border-radius:999px;white-space:nowrap;flex:none}
+  .tag.todo{background:#F1EADB;color:var(--sub)}
+  .tag.now{background:var(--sun-soft);color:#96690A}
+  .tag.ok{background:var(--mint-soft);color:#1D7A61}
+  .tag.warn{background:var(--danger-soft);color:#A33B33}
+  .link{margin-left:auto;font-size:12px;color:#8A6A10;flex:none}
+  .note{font-size:11.5px;color:var(--sub);margin-top:6px;line-height:1.65}
+  .note.warn{color:#A33B33;background:var(--danger-soft);border-radius:10px;padding:8px 10px;margin-top:9px}
+
+  .preview-card{
+    background:linear-gradient(180deg,#FFFDF7,#FFF6E3);
+    border:2px solid var(--sun);border-radius:20px;padding:14px 15px;margin-bottom:12px;
+    box-shadow:0 10px 22px rgba(255,185,50,.16);
+  }
+  .preview-card .pc-top{display:flex;align-items:center;gap:8px}
+  .preview-card .pc-top b{font-size:14.5px}
+  .preview-card .mat{font-size:13.5px;font-weight:600;margin-top:9px}
+  .preview-card .meta{font-size:11px;color:var(--sub);margin-top:2px}
+  .thumbs{display:flex;gap:8px;margin-top:10px;align-items:center}
+  .thumbs .pg{width:52px;height:70px;border-radius:6px;box-shadow:0 3px 8px rgba(52,44,30,.12)}
+  .thumbs .more{
+    width:38px;height:70px;border-radius:8px;background:#F6EEDD;color:#9A8B72;
+    display:grid;place-items:center;font-size:11px;font-weight:700;
+  }
+  .pc-ops{display:flex;gap:8px;margin-top:12px}
+  .btn-primary{
+    flex:1;background:var(--sun);border-radius:14px;padding:11px 10px;font-size:13px;font-weight:700;
+    box-shadow:0 6px 14px rgba(255,185,50,.30);
+  }
+  .btn-ghost{
+    flex:none;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 13px;
+    font-size:12.5px;color:var(--sub);
+  }
+  .btn-primary:active,.btn-ghost:active{transform:scale(.98)}
+
+  .page-summary{background:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 8px 20px rgba(52,44,30,.05);margin-bottom:12px}
+  .page-summary .ps-row{display:flex;align-items:baseline;gap:8px}
+  .page-summary b{font-size:13px}
+  .page-summary span{font-size:11px;color:var(--sub)}
+  .bar{height:8px;border-radius:99px;background:#F1EADB;overflow:hidden;margin-top:8px}
+  .bar i{display:block;height:100%;border-radius:99px;background:var(--mint)}
+
+  /* -------- 假教材页 -------- */
+  .pg{
+    position:relative;background:#FFFEFB;border:1px solid #E9DFCC;overflow:hidden;flex:none;
+  }
+  .pg .ph{height:9%;background:#F3E9D4;margin:6% 8% 4%;border-radius:2px}
+  .pg .ln{height:3.4%;border-radius:2px;background:#EDE4D2;margin:3.2% 8%}
+  .pg .ln.s{width:46%}
+  .pg .ln.m{width:64%}
+  .pg .blk{height:16%;background:#F7F1E2;border-radius:3px;margin:5% 8%}
+  .pg .boxrow{display:flex;gap:4%;margin:5% 8%}
+  .pg .boxrow i{flex:1;height:14px;border:1px dashed #E3D6BC;border-radius:3px}
+  .pg .num{position:absolute;right:5%;bottom:4%;font-size:7px;color:#C9BBA1}
+
+  /* -------- 预览页 -------- */
+  .mat-head{padding:8px 18px 2px}
+  .mat-head b{font-size:15px}
+  .mat-head small{display:block;font-size:11px;color:var(--sub);margin-top:2px}
+  .progress-card{
+    margin:10px 16px 4px;background:#fff;border-radius:18px;padding:13px 14px;
+    box-shadow:0 8px 20px rgba(52,44,30,.06);
+  }
+  .progress-card .row1{display:flex;align-items:baseline;gap:8px}
+  .progress-card .row1 b{font-size:14px}
+  .progress-card .row1 span{font-size:11px;color:var(--sub);margin-left:auto}
+  .bulk{
+    margin-top:9px;width:100%;border:1.5px dashed #E4D6B8;border-radius:11px;padding:8px;
+    font-size:11.5px;color:#8A6A10;background:#FFFDF6;
+  }
+  .pages{padding:8px 16px 20px;display:flex;flex-direction:column;gap:10px}
+  .page-card{
+    display:flex;gap:12px;background:#fff;border-radius:18px;padding:11px;
+    box-shadow:0 6px 16px rgba(52,44,30,.05);border:2px solid transparent;transition:.15s;
+  }
+  .page-card.now{border-color:var(--sun);background:#FFFDF4}
+  .page-card.done .pg{opacity:.72}
+  .page-card .pg{width:84px;height:113px;border-radius:7px;box-shadow:0 3px 9px rgba(52,44,30,.10)}
+  .p-info{flex:1;min-width:0;display:flex;flex-direction:column}
+  .p-top{display:flex;align-items:center;gap:8px}
+  .p-top b{font-size:13.5px}
+  .p-top .pill{margin-left:auto;font-size:10px;padding:2px 8px;border-radius:999px}
+  .pill.todo{background:#F1EADB;color:var(--sub)}
+  .pill.now{background:var(--sun-soft);color:#96690A;font-weight:700}
+  .pill.done{background:var(--mint-soft);color:#1D7A61;font-weight:700}
+  .p-sub{font-size:10.5px;color:var(--sub);margin-top:3px;line-height:1.5}
+  .p-ops{margin-top:auto;display:flex;gap:6px}
+  .p-ops button{
+    flex:1;border-radius:10px;padding:7px 4px;font-size:11.5px;background:#F7F2E7;color:var(--sub);
+    border:1.5px solid transparent;
+  }
+  .p-ops button.on{background:var(--sun);color:#3A2A10;font-weight:700;border-color:transparent}
+  .p-ops button.donemark{background:var(--mint);color:#fff;font-weight:700}
+  .toast{
+    position:absolute;left:50%;bottom:22px;transform:translateX(-50%);
+    background:#243043;color:#fff;font-size:12px;border-radius:12px;padding:9px 14px;
+    max-width:320px;text-align:center;opacity:0;transition:.2s;pointer-events:none;line-height:1.5;
+  }
+  .toast.show{opacity:1}
+
+  /* -------- 加载态 -------- */
+  .spinner{
+    width:15px;height:15px;border-radius:50%;border:2px solid rgba(58,42,16,.22);
+    border-top-color:#3A2A10;animation:spin .8s linear infinite;display:inline-block;
+    vertical-align:-3px;margin-right:7px;flex:none;
+  }
+  .spinner.dark{border-color:rgba(255,255,255,.28);border-top-color:#fff}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .load-note{
+    display:flex;align-items:flex-start;gap:2px;background:#FFF9EA;border:1px solid #F3E2B8;
+    border-radius:14px;padding:11px 12px;font-size:12px;color:#8A6A10;line-height:1.6;
+  }
+  .load-note small{display:block;font-size:10.5px;color:#A79262;margin-top:1px}
+  .load-bar{height:6px;border-radius:99px;background:#F1EADB;overflow:hidden;margin:2px 2px 4px}
+  .load-bar i{display:block;height:100%;border-radius:99px;background:var(--sun);transition:width .5s ease}
+  .sk-card{display:flex;gap:12px;background:#fff;border-radius:18px;padding:11px;box-shadow:0 6px 16px rgba(52,44,30,.04)}
+  .sk-thumb{
+    width:84px;height:113px;border-radius:7px;flex:none;
+    background:linear-gradient(100deg,#F3ECDD 32%,#FBF6EA 50%,#F3ECDD 68%);
+    background-size:220% 100%;animation:shimmer 1.2s ease-in-out infinite;
+  }
+  .sk-lines{flex:1;padding-top:4px}
+  .sk-lines i{
+    display:block;height:11px;border-radius:6px;margin-bottom:9px;
+    background:linear-gradient(100deg,#F3ECDD 32%,#FBF6EA 50%,#F3ECDD 68%);
+    background-size:220% 100%;animation:shimmer 1.2s ease-in-out infinite;
+  }
+  .sk-lines i:nth-child(1){width:42%}
+  .sk-lines i:nth-child(2){width:66%;height:9px}
+  .sk-lines i:nth-child(3){width:88%;height:26px;margin-top:16px;border-radius:10px}
+  @keyframes shimmer{to{background-position:-220% 0}}
+  .rescan-busy{opacity:.55;pointer-events:none}
+
+  /* -------- 练习中心 -------- */
+  .subj{display:flex;gap:8px;margin-bottom:10px}
+  .subj .s{flex:1;background:#fff;border-radius:16px;padding:10px 11px;box-shadow:0 5px 14px rgba(52,44,30,.05);border:2px solid transparent}
+  .subj .s.on{border-color:var(--sun);background:#FFFDF4}
+  .subj .s b{font-size:13.5px;display:block}
+  .subj .s small{font-size:9.5px;color:var(--sub);display:block;margin-top:2px;line-height:1.4}
+  .subj .s .dots{display:flex;gap:3px;margin-top:5px}
+  .subj .s .dots i{width:7px;height:7px;border-radius:99px;background:#E7DCC8;display:block}
+  .subj .s .dots i.ok{background:var(--mint)}
+  .subj .s .dots i.now{background:var(--sun)}
+  .now-card{background:#fff;border-radius:20px;padding:14px 15px;box-shadow:0 8px 20px rgba(52,44,30,.05);margin-bottom:12px}
+  .now-card .t{font-size:11px;color:var(--sub)}
+  .now-card h2{font-size:19px;margin-top:2px}
+  .now-card .meta{font-size:11px;color:var(--sub);margin-top:6px;line-height:1.6}
+  .now-card .from{font-size:10.5px;color:var(--sub);margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
+  .now-card .from a{color:#8A6A10}
+  .hintline{display:flex;gap:7px;align-items:flex-start;background:var(--sky-soft);border-radius:14px;padding:10px 12px;font-size:11px;color:#3E6DB6;line-height:1.6;margin-bottom:12px}
+  .scope{display:flex;flex-direction:column;gap:8px}
+  .scope .sc{background:#fff;border-radius:15px;padding:11px 13px;border:1.5px solid var(--line)}
+  .scope .sc.on{border-color:var(--mint);background:var(--mint-soft)}
+  .scope .sc b{font-size:13px}
+  .scope .sc small{display:block;font-size:10.5px;color:var(--sub);margin-top:1px}
+
+  /* -------- 决策清单 -------- */
+  .notes{
+    width:330px;background:#FFFDF8;border:1px solid #E7DECB;border-radius:20px;padding:20px 20px 18px;
+    box-shadow:0 14px 32px rgba(52,44,30,.08);font-size:12.5px;position:sticky;top:24px;
+  }
+  .notes h2{font-size:15px;margin-bottom:4px}
+  .notes .sub{font-size:11px;color:var(--sub);margin-bottom:10px}
+  .demo-btn{
+    width:100%;background:#fff;border:1.5px dashed #E4D6B8;border-radius:10px;padding:7px;
+    font-size:11.5px;color:#8A6A10;margin-bottom:8px;
+  }
+  .notes .item{padding:10px 0;border-top:1px dashed #EDE2CC;display:flex;gap:9px}
+  .notes .item:first-of-type{border-top:0}
+  .notes .no{
+    flex:none;width:20px;height:20px;border-radius:7px;background:var(--sun);color:#3A2A10;
+    font-size:11px;font-weight:800;display:grid;place-items:center;margin-top:1px;
+  }
+  .notes b{font-size:12.5px}
+  .notes p{font-size:11.5px;color:var(--sub);margin-top:3px;line-height:1.65}
+  .notes .rec{color:#1D7A61;background:var(--mint-soft);border-radius:7px;padding:1px 6px;font-size:10.5px;white-space:nowrap}
+  .notes .ask{color:#96690A;background:var(--sun-soft);border-radius:7px;padding:1px 6px;font-size:10.5px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand"><span class="logo">AI</span> AI Hub · 儿童学习 <span style="color:#7E8CA0;font-weight:400">/ 源资料预览 · 按页打标（原型）</span></div>
+  <div class="hint">教材认不出目录时：翻看原书 → 每页标「学习中 / 已学完」</div>
+</div>
+
+<div class="stage">
+  <!-- ===================== A 单元进度：识别失败 ===================== -->
+  <div class="phone-wrap">
+    <div class="phone"><div class="phone-body">
+      <div class="ph-head">
+        <div class="icon-btn">‹</div>
+        <div><h1>单元进度</h1><p>出题范围与「学到哪儿了」都以这里为准</p></div>
+        <div class="right"><span class="chip">回资料库</span></div>
+      </div>
+      <div class="scroll">
+        <div class="seg">
+          <button>语文<small>未识别课本</small></button>
+          <button class="on">数学<small>7 个单元 · 在学 第 4 单元</small></button>
+          <button>英语<small>未识别课本</small></button>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><b>① 从已上传教材识别目录</b><span class="tag todo">未采用</span><button class="link" id="rescanBtn" onclick="demoRescan()">重新识别</button></div>
+          <div class="note warn" id="rescanNote">上次识别：这些材料里没读到目录页（图片版扫描件），AI 没有编造单元。</div>
+          <div class="note">可以：① 看源资料按页标进度 ② 用年级骨架兜底 ③ 自己写单元，三档互不影响。</div>
+        </div>
+
+        <div class="preview-card">
+          <div class="pc-top"><b>翻源资料 · 按页标进度</b><span class="tag now">新</span></div>
+          <div class="mat">人教版数学二年级上册（扫描件）</div>
+          <div class="meta" id="metaA">图片版 PDF · 12 页 · 已学完 2 页 · 学习中第 4、5 页</div>
+          <div class="thumbs">
+            <div class="pg"><div class="ph"></div><div class="ln m"></div><div class="ln"></div><div class="ln"></div><div class="ln s"></div><div class="num">P1</div></div>
+            <div class="pg"><div class="ph"></div><div class="ln"></div><div class="ln m"></div><div class="ln"></div><div class="blk"></div><div class="num">P2</div></div>
+            <div class="pg"><div class="ph"></div><div class="ln"></div><div class="ln"></div><div class="blk"></div><div class="ln s"></div><div class="num">P3</div></div>
+            <div class="pg" style="border:2px solid var(--sun)"><div class="ph"></div><div class="ln"></div><div class="boxrow"><i></i><i></i></div><div class="ln m"></div><div class="ln"></div><div class="num">P4</div></div>
+            <div class="more">+8</div>
+          </div>
+          <div class="pc-ops">
+            <button class="btn-primary" onclick="pulseB()">按页标进度</button>
+            <button class="btn-ghost">从第 1 页看</button>
+          </div>
+          <div class="note" style="margin-top:9px">目录仍然认不出也没关系：页进度单独记账，出题范围继续用年级骨架。</div>
+        </div>
+
+        <div class="page-summary" id="summaryA">
+          <div class="ps-row"><b>页进度</b><span>已学完 <i id="doneA" style="font-style:normal;font-weight:700;color:#1D7A61">2</i> / 12 页 · <i id="nowA" style="font-style:normal">学习中：第 4、5 页</i></span><span class="link" style="margin-left:auto">改</span></div>
+          <div class="bar"><i id="barA" style="width:17%"></i></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><b>② 年级学习顺序骨架</b><span class="tag now">正在用</span><span class="link">改用骨架</span></div>
+          <div class="note">没有教材、或识别不出目录时，按这个年级常见顺序排出题范围。</div>
+        </div>
+        <div class="card">
+          <div class="card-head"><b>③ 自己增删改单元</b><span class="link">＋ 新增单元</span></div>
+          <div class="note">「第 4 单元」「乘法口诀」「这周错的那类」都行，只是出题范围的一个标签。</div>
+        </div>
+      </div>
+    </div></div>
+    <div class="cap">A · 目录识别不到时，① 卡片下多一个「翻源资料」入口</div>
+  </div>
+
+  <!-- ===================== B 源资料预览：逐页打标 ===================== -->
+  <div class="phone-wrap">
+    <div class="phone"><div class="phone-body" id="phoneB">
+      <div class="ph-head">
+        <div class="icon-btn">‹</div>
+        <div><h1>源资料预览</h1><p>翻一页，标一页</p></div>
+        <div class="right"><span class="chip" id="pageChip">12 页</span></div>
+      </div>
+      <div class="mat-head">
+        <b>人教版数学二年级上册（扫描件）</b>
+        <small>数学 · 图片版 PDF · 目录没认出来，按页跟进度</small>
+      </div>
+      <div class="progress-card">
+        <div class="row1"><b>已学完 <span id="doneB" style="font-size:14px;font-weight:700;color:#1D7A61">2</span> / 12 页</b><span id="nowB">学习中：第 4、5 页</span></div>
+        <div class="bar"><i id="barB" style="width:17%"></i></div>
+        <button class="bulk" id="bulkBtn">第 5 页及以前都标学完</button>
+      </div>
+      <div class="scroll" id="pages" style="padding-top:8px"></div>
+      <div class="toast" id="toast"></div>
+    </div></div>
+    <div class="cap">B · 每页一卡：打标「学习中 / 已学完」，再点取消；多页可同时学习中</div>
+  </div>
+
+  <!-- ===================== C 练习中心：按页出题 ===================== -->
+  <div class="phone-wrap">
+    <div class="phone"><div class="phone-body" id="phoneC">
+      <div class="ph-head">
+        <div class="icon-btn">‹</div>
+        <div><h1>今日练习</h1><p>小满 · 二年级</p></div>
+        <div class="right"><span class="chip">数学</span></div>
+      </div>
+      <div class="scroll">
+        <div class="mat-head" style="padding:4px 0 8px"><b style="font-size:13px">练哪一科？</b></div>
+        <div class="subj">
+          <div class="s on"><b>数学</b><small>在学：第 4、5 页（按页跟进度）</small><span class="dots"><i class="ok"></i><i class="ok"></i><i></i><i class="now"></i><i class="now"></i><i></i></span></div>
+          <div class="s"><b>语文</b><small>在学：识字与写字</small><span class="dots"><i class="now"></i><i></i><i></i></span></div>
+          <div class="s"><b>英语</b><small>在学：Unit 3</small><span class="dots"><i class="now"></i><i></i></span></div>
+        </div>
+
+        <div class="now-card">
+          <div class="t">当前在学</div>
+          <h2>人教版数学二上 · 第 4、5 页</h2>
+          <div class="bar" style="margin-top:8px"><i style="width:17%"></i></div>
+          <div class="meta">已学完 2 页 · 学习中 2 页 · 平均掌握度 40%</div>
+          <div class="meta">页说明：长度单位 · 认识厘米（来自扫描页 OCR）</div>
+          <div class="from">进度来源：页标记（教材目录未识别）· 家长已标<a href="javascript:;">改页进度</a></div>
+        </div>
+
+        <div class="hintline"><span>i</span><span>出题范围跟着「学到哪儿」：从已学完 + 学习中页的 OCR 文本出题，没标的页不参与。某页 OCR 质量太低时该页跳过，练习前会提示。</span></div>
+
+        <div class="mat-head" style="padding:2px 2px 8px"><b style="font-size:13px">出题范围</b> <small>默认按页进度</small></div>
+        <div class="scope">
+          <div class="sc on"><b>按页进度出题</b><small>已学完 + 学习中（第 1、2、4、5 页）</small></div>
+          <div class="sc"><b>只练正在学的页</b><small>第 4、5 页，刚学的先练熟</small></div>
+          <div class="sc"><b>整本教材</b><small>12 页全出（会包含还没学的）</small></div>
+          <div class="sc"><b>只订正错题</b><small>现在没有待订正的错题</small></div>
+        </div>
+      </div>
+    </div></div>
+    <div class="cap">C · 练习中心按页进度出题：目录识别失败，也能从「学到哪儿」开始练</div>
+  </div>
+
+  <!-- ===================== 决策清单 ===================== -->
+  <aside class="notes">
+    <h2>待拍板 · 边界清单</h2>
+    <div class="sub">原型按「建议」先做成可点的样子，不同意的直接说，我改完再开工。</div>
+    <button class="demo-btn" onclick="replayLoading()">▶ 重播「预览加载」状态</button>
+
+    <div class="item"><span class="no">1</span><div>
+      <b>页状态用几档</b><br><span class="rec">建议三档</span>
+      <p>未开始 / 学习中 / 已学完。只给「学习中」「已学完」两个按钮，再点一下取消；未开始是默认。</p>
+    </div></div>
+
+    <div class="item"><span class="no">2</span><div>
+      <b>允许多页同时「学习中」</b><br><span class="rec">已按你的口径改</span>
+      <p>点另一页的「学习中」，不会动上一页的状态；一页可以一直停在学习中，也可以和已学完并存于不同页。</p>
+    </div></div>
+
+    <div class="item"><span class="no">3</span><div>
+      <b>「这一页及以前全标学完」</b><br><span class="rec">建议要</span>
+      <p>进度卡上放批量按钮，参照「最靠后的学习中页」；只补标未学完的页，不动学习中与已学完。</p>
+    </div></div>
+
+    <div class="item"><span class="no">4</span><div>
+      <b>页进度就是出题范围</b><br><span class="rec">已按你的口径改</span>
+      <p>教材目录识别失败时，家长在源资料预览里逐页标「学到哪里」；出题范围 = 已学完 + 学习中页的 OCR 文本，没标的页不参与（C 屏）。某页 OCR 质量太低时该页跳过、练习前提示；也可一键切回单元 / 年级骨架。</p>
+    </div></div>
+
+    <div class="item"><span class="no">5</span><div>
+      <b>哪些材料进得了预览</b><br><span class="rec">建议</span>
+      <p>图片教材（一张=一页）、PDF（生产端 poppler 逐页转图，已具备）、文字材料（按段落分「页」）。音视频不进。</p>
+    </div></div>
+
+    <div class="item"><span class="no">6</span><div>
+      <b>识别成功时还显示吗</b><br><span class="rec">建议显示</span>
+      <p>入口在 ① 卡片下，只有「材料存在」就出现；识别成功时收成一行小字，认不出时展开成大卡片（即原型）。</p>
+    </div></div>
+
+    <div class="item"><span class="no">7</span><div>
+      <b>孩子端要不要看到页进度</b><br><span class="rec">建议要，但只读</span>
+      <p>iOS 练习中心「当前在学」显示「第 4 页」与已学完页数；孩子不能改，只有家长在 Web 打标。</p>
+    </div></div>
+
+    <div class="item"><span class="no">8</span><div>
+      <b>页标记的数据口径</b><br><span class="rec">建议</span>
+      <p>新表容页状态：材料 × 页码 × 状态，改状态即时落库；删材料随材料级联删；重新上传同一本书是另一份材料、不合并。</p>
+    </div></div>
+
+    <div class="item"><span class="no">9</span><div>
+      <b>本机开发缺 poppler 时</b><br><span class="rec">建议降级</span>
+      <p>生产镜像已有 poppler-utils；本机没装时，PDF 预览降级成浏览器内嵌查看器（可看不能逐页打标），并提示装 poppler。图片教材不受影响。</p>
+    </div></div>
+
+    <div class="item"><span class="no">10</span><div>
+      <b>耗时动作都有加载态</b><br><span class="rec">已按你的要求加</span>
+      <p>打开预览先出骨架屏 + 「正在逐页转图 3/12」进度；「重新识别」按钮变「识别中…」转圈；页缩略图未生成时占位闪烁；打标是即时的，失败会回滚并提示。</p>
+    </div></div>
+  </aside>
+</div>
+
+<script>
+  /* ---------------- B 屏：12 页假教材 + 交互 ---------------- */
+  const PAGE_INFO = [
+    { sub: '封面 · 二年级上册', kind: 'cover' },
+    { sub: '目录 · 长度单位到总复习', kind: 'toc' },
+    { sub: '长度单位 · 认识厘米', kind: 'text' },
+    { sub: '长度单位 · 认识厘米（例题）', kind: 'text' },
+    { sub: '长度单位 · 认识米', kind: 'text' },
+    { sub: '长度单位 · 练习一', kind: 'practice' },
+    { sub: '100 以内的加法和减法（二）', kind: 'text' },
+    { sub: '进位加 · 例题', kind: 'text' },
+    { sub: '退位减 · 例题', kind: 'text' },
+    { sub: '练习二', kind: 'practice' },
+    { sub: '角的初步认识', kind: 'text' },
+    { sub: '角的初步认识 · 练习', kind: 'practice' },
+  ];
+  const state = PAGE_INFO.map(() => 'todo');
+  state[0] = state[1] = 'done';
+  state[3] = state[4] = 'now';
+
+  function thumb(kind, n) {
+    const body = kind === 'practice'
+      ? '<div class="ln m"></div><div class="ln"></div><div class="boxrow"><i></i><i></i><i></i></div><div class="ln"></div><div class="ln m"></div><div class="boxrow"><i></i><i></i></div><div class="ln s"></div>'
+      : kind === 'toc'
+        ? '<div class="ln"></div><div class="ln m"></div><div class="ln s"></div><div class="ln"></div><div class="ln m"></div><div class="ln s"></div>'
+        : kind === 'cover'
+          ? '<div class="blk" style="height:34%;margin-top:12%"></div><div class="ln m"></div><div class="ln s"></div>'
+          : '<div class="ln"></div><div class="ln"></div><div class="blk"></div><div class="ln m"></div><div class="ln"></div><div class="ln s"></div><div class="boxrow"><i></i><i></i><i></i></div>';
+    return `<div class="pg"><div class="ph"></div>${body}<div class="num">P${n}</div></div>`;
+  }
+
+  const pagesEl = document.getElementById('pages');
+  const toastEl = document.getElementById('toast');
+  let toastTimer = 0;
+  function toast(text) {
+    toastEl.textContent = text;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+  }
+
+  function doneCount() { return state.filter((s) => s === 'done').length; }
+  function nowPages() { return state.map((s, i) => (s === 'now' ? i + 1 : 0)).filter(Boolean); }
+  function nowText() {
+    const pages = nowPages();
+    return pages.length ? '学习中：第 ' + pages.join('、') + ' 页' : '还没标学习中';
+  }
+
+  function syncSummary() {
+    const done = doneCount();
+    const text = nowText();
+    document.getElementById('doneB').textContent = String(done);
+    document.getElementById('barB').style.width = Math.round((done / state.length) * 100) + '%';
+    document.getElementById('nowB').textContent = text;
+    document.getElementById('doneA').textContent = String(done);
+    document.getElementById('barA').style.width = Math.round((done / state.length) * 100) + '%';
+    document.getElementById('nowA').textContent = text;
+    document.getElementById('metaA').textContent =
+      '图片版 PDF · 12 页 · 已学完 ' + done + ' 页' + (nowPages().length ? ' · 学习中第 ' + nowPages().join('、') + ' 页' : '');
+    const pages = nowPages();
+    const maxNow = pages.length ? Math.max.apply(null, pages) : 0;
+    document.getElementById('bulkBtn').textContent = maxNow
+      ? '第 ' + maxNow + ' 页及以前都标学完'
+      : '把第一页及以前都标学完';
+  }
+
+  function renderPages(limit) {
+    const count = limit || state.length;
+    pagesEl.innerHTML = state.slice(0, count).map((s, i) => {
+      const info = PAGE_INFO[i];
+      const pill = s === 'now' ? '<span class="pill now">学习中</span>' : s === 'done' ? '<span class="pill done">已学完</span>' : '<span class="pill todo">未开始</span>';
+      return `
+        <div class="page-card ${s === 'now' ? 'now' : s === 'done' ? 'done' : ''}" data-i="${i}">
+          ${thumb(info.kind, i + 1)}
+          <div class="p-info">
+            <div class="p-top"><b>第 ${i + 1} 页</b>${pill}</div>
+            <div class="p-sub">${info.sub}</div>
+            <div class="p-ops">
+              <button class="${s === 'now' ? 'on' : ''}" data-act="now">学习中</button>
+              <button class="${s === 'done' ? 'donemark' : ''}" data-act="done">已学完</button>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+    pagesEl.querySelectorAll('.page-card').forEach((card) => {
+      const i = Number(card.dataset.i);
+      card.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const act = btn.dataset.act;
+          if (act === 'now') {
+            if (state[i] === 'now') {
+              state[i] = 'todo';
+              toast('第 ' + (i + 1) + ' 页取消「学习中」');
+            } else {
+              const wasDone = state[i] === 'done';
+              state[i] = 'now';
+              toast('第 ' + (i + 1) + ' 页标为学习中' + (wasDone ? '（原为已学完）' : '') + '，其他页不变');
+            }
+          } else {
+            if (state[i] === 'done') {
+              state[i] = 'todo';
+              toast('第 ' + (i + 1) + ' 页取消「已学完」');
+            } else {
+              state[i] = 'done';
+              toast('第 ' + (i + 1) + ' 页标为已学完，其他页不变');
+            }
+          }
+          renderPages();
+          syncSummary();
+        });
+      });
+    });
+  }
+
+  /* -------- 预览加载态：骨架屏 + 逐页转图进度 -------- */
+  let loadTimers = [];
+  function stopLoading() {
+    loadTimers.forEach((t) => clearTimeout(t));
+    loadTimers = [];
+  }
+  function playLoading() {
+    stopLoading();
+    pagesEl.innerHTML = `
+      <div class="load-note" style="margin-bottom:8px"><span class="spinner"></span><div>正在把 12 页扫描件逐页转成预览图…<small id="loadDetail">第 1 / 12 页 · 大约再等 2 秒</small></div></div>
+      <div class="load-bar"><i id="loadBar" style="width:6%"></i></div>
+      ${'<div class="sk-card" style="margin-bottom:10px"><div class="sk-thumb"></div><div class="sk-lines"><i></i><i></i><i></i></div></div>'.repeat(3)}
+      <div class="note" style="text-align:center;color:#A79262;margin-top:2px">预览图生成完会自动出现，不用刷新</div>`;
+    const step = (delay, width, text) => {
+      loadTimers.push(setTimeout(() => {
+        const bar = document.getElementById('loadBar');
+        const detail = document.getElementById('loadDetail');
+        if (bar) bar.style.width = width + '%';
+        if (detail) detail.textContent = text;
+      }, delay));
+    };
+    step(600, 38, '第 5 / 12 页 · 缩略图正在生成');
+    step(1250, 72, '第 9 / 12 页 · 就快好了');
+    step(1600, 100, '12 页都转好了，先给你看前面一半');
+    loadTimers.push(setTimeout(() => { renderPages(6); syncSummary(); }, 1750));
+    loadTimers.push(setTimeout(() => { renderPages(); syncSummary(); }, 2350));
+  }
+  function replayLoading() {
+    pulseB();
+    playLoading();
+  }
+
+  /* -------- A 屏：重新识别转圈演示 -------- */
+  let rescanTimer = 0;
+  function demoRescan() {
+    const btn = document.getElementById('rescanBtn');
+    const note = document.getElementById('rescanNote');
+    if (btn.dataset.busy === '1') return;
+    btn.dataset.busy = '1';
+    btn.innerHTML = '<span class="spinner"></span>识别中…';
+    note.className = 'note';
+    note.textContent = '正在重读 12 页扫描件：先找目录页，再对照单元标题…大约 3 秒';
+    clearTimeout(rescanTimer);
+    rescanTimer = setTimeout(() => {
+      btn.dataset.busy = '0';
+      btn.textContent = '重新识别';
+      note.className = 'note warn';
+      note.textContent = '这次仍然没认出目录（扫描页里没有清晰的目录页）。不影响：页进度单独记账，出题范围继续用年级骨架。';
+    }, 2400);
+  }
+
+  document.getElementById('bulkBtn').addEventListener('click', () => {
+    stopLoading();
+    const pages = nowPages();
+    const upto = pages.length ? Math.max.apply(null, pages) : 1;
+    let changed = 0;
+    for (let i = 0; i < upto; i += 1) {
+      if (state[i] === 'todo') { state[i] = 'done'; changed += 1; }
+    }
+    toast(changed ? '第 1 ~ ' + upto + ' 页已补标 ' + changed + ' 页' : '这一段的页都标过了');
+    renderPages();
+    syncSummary();
+  });
+
+  function pulseB() {
+    const phone = document.getElementById('phoneB');
+    phone.style.transition = 'box-shadow .2s';
+    phone.style.boxShadow = '0 0 0 4px var(--sun), 0 34px 70px rgba(40,32,20,.30)';
+    setTimeout(() => { phone.style.boxShadow = ''; }, 900);
+    pagesEl.scrollIntoView({ block: 'center' });
+  }
+
+  playLoading();
+  syncSummary();
+</script>
+</body>
+</html>

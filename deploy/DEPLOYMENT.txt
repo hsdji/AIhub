@@ -1,0 +1,52 @@
+AI Hub 上传与部署说明
+
+这是源码部署包，不是可直接 docker load 的镜像。服务器需要 Docker 和 Compose，构建时需要访问镜像仓库、npm 和 Debian 软件源。不要只上传 web/dist：它只有页面，没有 API 和数据库服务。
+
+一、首次部署
+1. 把 aihub-deploy.tar.gz 上传到服务器。可使用服务器面板文件管理器、SFTP，或在电脑终端执行：
+   scp /本地路径/aihub-deploy.tar.gz 用户名@服务器IP:/tmp/
+   非默认 SSH 端口需加 -P 端口号。Windows 路径需要按实际修改。
+2. 登录服务器，在准备存放项目的位置运行：
+   mkdir -p /opt/aihub
+   tar -xzf /tmp/aihub-deploy.tar.gz -C /opt/aihub
+   cd /opt/aihub
+3. 仅首次部署创建配置：
+   cp .env.example .env
+   openssl rand -hex 32
+   把生成的随机串填写到 .env 的 APP_SECRET，替换示例值。不要把真实密钥发到聊天里。
+4. 创建数据目录并启动：
+   mkdir -p data
+   sudo chown -R 10001:10001 data
+   docker compose -f compose.standalone.yml up -d --build
+5. 检查：
+   docker compose -f compose.standalone.yml ps
+   docker compose -f compose.standalone.yml logs --tail=100 aihub
+   curl http://127.0.0.1:3001/api/health
+6. 访问 http://服务器IP:3001，初始化账号并配置模型服务。若服务器内部健康检查成功但电脑无法访问，在云安全组/防火墙允许实际端口，或配置 Nginx 反向代理。已有 Nginx 配置示例在 deploy/nginx.conf。
+
+二、升级已有项目
+不要按首次部署重新生成密钥，也不要覆盖现有 .env 或删除 data。
+先停止应用，用正常备份方式保存现有 data 整个目录、.env 及旧版本代码，再解压覆盖代码并构建启动。备份要保存在项目目录之外。
+旧版没用 APP_SECRET 而依赖 data/.secret 时，保留 data/.secret，并使用原来的部署环境；不要突然设置新的 APP_SECRET，否则旧密钥无法解密。独立配置要求 APP_SECRET，遇到这种情况应继续使用原部署配置或先安排密钥迁移。
+已有容器名 aihub 时，应在原项目目录使用原来的 Compose 项目名操作，或先正常停止旧应用，再切换配置。不要同时启动两份应用共用同一个数据库。
+
+升级到「模型配置按用途一张表」这一版后要注意：
+- 孩子学习的六条链路（作业讲题 / 出题与解析 / 拍照认题 / 资料向量化 / 课文朗读·听写读音 / 家长侧问答与报告）只读「设置 - 模型配置」这张表，不再读旧「默认模型服务」；旧的模型池与能力筛选已废弃。
+- 首次启动会自动建表并把旧默认服务的地址、密钥、模型名搬到这 6 行（ensureRoleRows），密钥仍用同一个 APP_SECRET 加解密，所以不需要重新填 Key；搬迁后每行状态是「已保存 · 未试跑」。
+- 上线后到「设置 - 模型配置」逐行点「试跑这一项」，六行都变「可用」再给孩子用；拍照认题（视觉）与课文朗读（语音）通常要单独换模型名，同类型的行可以用「从别的用途复制」带过地址。
+- 换了向量模型会让旧向量不可比，页面顶部会提示「向量待重建 N 段」，去资料库点重建；重建前讲解自动退回关键词检索，不影响使用。
+- 只是个别材料缺向量（如上传时向量接口限流 429）时，用容器内增量脚本补，不必整库重建：docker cp deploy/fill-vectors.js aihub:/tmp/ 后先 node /tmp/fill-vectors.js 看清单，确认后加 --apply；支持 --subject 学科 / --ids 文档 id 缩小范围，自带 429 退避。只有整库换向量模型才用 reindex-student-libraries.js（会重解析全部材料）。
+- 学科名由家长自定义（可新建、改名、删除），改名会跟着更新资料库、单元、错题、练习与听写词表；删学科前页面会列出连带删掉的条数。
+- 设置分了两屏：/settings 是孩子版的设置中枢（孩子档案、模型配置入口、学习数据入口），/settings/models 是那张按用途的模型配置表；旧的通用工作台设置（模型服务、知识检索、提示词、站点与安全、备份、改密码）收在 /settings/advanced，侧边栏叫「进阶设置」，两边互不影响。
+
+三、常见错误
+- MODELSCOPE_API_TOKEN 未设置：试卷插图会降级为占位框，其余功能不受影响。compose.standalone.yml 会按需读取 .env 中的该变量（不要求必须配置）；原 docker-compose.yml 保留作原有集成使用。
+- Permission denied / SQLite 无法打开：检查 data 挂载位置以及 uid 10001 的写权限。
+- 端口占用：修改 .env 的 PORT，例如 PORT=3002。只影响对外端口，容器内部仍是 3001。
+- Cannot connect to Docker daemon：Docker 服务没启动或当前用户没有访问权限。
+- 拉取镜像超时 / npm ci 失败 / apt 失败：属于服务器构建网络或依赖问题，请保留完整报错；不要反复修改模型 API Key。
+- 页面可开但请求失败：检查后端日志；用 Nginx 时保持 /api 转发、关闭 SSE 缓冲，并把流式读超时设置为至少 AI 策略中的最长等待时间。
+- HTTPS 登录反复退出：确认反向代理转发协议，以及 COOKIE_SECURE 设置。直接通过 HTTP 访问时 COOKIE_SECURE=false。
+
+打包时不包含 data、.env、node_modules、测试数据库或本地编译产物。不同服务器架构的原生依赖由 Docker 在服务器内构建，避免把 macOS 的 node_modules 复制到 Linux。
+此包已通过项目构建和测试；当前电脑没有 Docker，容器构建和服务器运行尚未验证。

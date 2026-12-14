@@ -1,0 +1,30 @@
+# Standalone AI Hub. ModelScope token is optional (only used for exam illustrations).
+services:
+  aihub:
+    build: .
+    image: aihub:latest
+    container_name: aihub
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3001}:3001"
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      DATA_DIR: /data
+      APP_SECRET: ${APP_SECRET:?请保留原有密钥，首次部署请生成随机密钥并写入 .env}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-150}
+      ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-false}
+      OCR_LANGUAGES: ${OCR_LANGUAGES:-chi_sim+eng}
+      NODE_OPTIONS: --max-old-space-size=768
+      TZ: Asia/Shanghai
+      MODELSCOPE_API_TOKEN: ${MODELSCOPE_API_TOKEN:-}
+      ILLUSTRATION_MODEL: ${ILLUSTRATION_MODEL:-Tongyi-MAI/Z-Image-Turbo}
+    volumes:
+      - ./data:/data
+    mem_limit: 1200m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

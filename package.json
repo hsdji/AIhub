@@ -1,0 +1,15 @@
+{
+  "name": "aihub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Personal AI workbench: chat + knowledge base + provider settings",
+  "scripts": {
+    "install:all": "npm --prefix services/api install && npm --prefix web install",
+    "dev:api": "npm --prefix services/api run dev",
+    "dev:web": "npm --prefix web run dev",
+    "build": "npm --prefix services/api run build && npm --prefix web run build",
+    "start": "npm --prefix services/api start",
+    "typecheck": "npm --prefix services/api run typecheck && npm --prefix web run typecheck",
+    "test": "npm --prefix services/api test"
+  }
+}

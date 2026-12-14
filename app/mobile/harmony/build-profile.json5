@@ -1,0 +1,60 @@
+{
+  "app": {
+    "signingConfigs": [
+      {
+        "name": "default",
+        "type": "HarmonyOS",
+
+        "material": {
+
+          "certpath": "/Users/noetix/.ohos/config/default_harmony_XRS1LUPjxsfg1x6dREmEp3C34ItlfTdTmBie3i8NkzM=.cer",
+          "keyAlias": "debugKey",
+          "keyPassword": "0000001AA00CCC608D94FDBB5A3DFAD3A2FA71E35A51A2C9B88FDD641ADF1166E14F9D9E94DE36D692F6",
+          "profile": "/Users/noetix/.ohos/config/default_harmony_XRS1LUPjxsfg1x6dREmEp3C34ItlfTdTmBie3i8NkzM=.p7b",
+          "signAlg": "SHA256withECDSA",
+          "storeFile": "/Users/noetix/.ohos/config/default_harmony_XRS1LUPjxsfg1x6dREmEp3C34ItlfTdTmBie3i8NkzM=.p12",
+          "storePassword": "0000001AA71BEAAC52ABB6B4451C25EEE87D798A88817C838BBFA48D068718F7ED7B174781A762506621"
+        }
+      }
+    ],
+    "products": [
+      {
+        "signingConfig": "default",
+        "name": "default",
+        "compatibleSdkVersion": "5.0.0(12)",
+        "targetSdkVersion": "6.1.0(23)",
+        "runtimeOS": "HarmonyOS"
+      },
+      {
+        "signingConfig": "default",
+        "name": "default2",
+        "compatibleSdkVersion": "5.0.0(12)",
+        "targetSdkVersion": "6.1.0(23)",
+        "runtimeOS": "HarmonyOS"
+      }
+
+    ],
+    "buildModeSet": [
+      {
+        "name": "debug"
+      },
+      {
+        "name": "release"
+      }
+    ]
+  },
+  "modules": [
+    {
+      "name": "entry",
+      "srcPath": "./entry",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
+    }
+  ]
+}

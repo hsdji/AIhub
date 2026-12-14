@@ -1,0 +1,863 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>问 AI 老师 · 新配色与内联练习原型</title>
+<style>
+  :root{
+    --cream:#FFF8EC; --paper:#FFFFFF; --ink:#243043; --sub:#6C7A8C; --line:#EDE6DA;
+    --sun:#FFC94A; --sun-deep:#F0A93B; --sun-soft:#FFF3D6;
+    --mint:#4FC3A1; --mint-soft:#E4F6EF;
+    --sky:#6FA8FF; --sky-soft:#E8F0FF;
+    --pink:#FF8FA8; --pink-soft:#FFE9EF;
+    --danger:#E5544B; --danger-soft:#FDEDEB;
+    --shadow:0 18px 40px rgba(52,44,30,.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{min-height:100%}
+  body{
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    color:var(--ink);background:#F3EDE1;line-height:1.55;-webkit-font-smoothing:antialiased;
+  }
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  input{font:inherit;color:inherit}
+
+  .top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 30px;background:#242D3C;color:#fff}
+  .brand{display:flex;align-items:center;gap:12px;font-size:14px;letter-spacing:.4px}
+  .brand .logo{
+    display:inline-grid;place-items:center;width:34px;height:34px;border-radius:11px;
+    background:linear-gradient(135deg,var(--sun),#FF9E5E);color:#3A2A10;font-weight:800;font-size:13px;
+  }
+  .top .hint{font-size:12px;color:#AEBACB}
+
+  .stage{display:flex;gap:38px;justify-content:center;align-items:flex-start;padding:34px 24px 70px;flex-wrap:wrap}
+
+  /* ---------------- 手机 ---------------- */
+  .phone-wrap{display:flex;flex-direction:column;align-items:center;gap:14px}
+  .phone{width:392px;height:812px;border-radius:46px;background:#1F2733;padding:11px;box-shadow:0 34px 70px rgba(40,32,20,.30);flex:none}
+  .phone-body{
+    width:100%;height:100%;border-radius:36px;background:var(--cream);
+    overflow:hidden;display:flex;flex-direction:column;position:relative;
+  }
+  .phone-caption{font-size:12.5px;color:#8A7C64;letter-spacing:.3px}
+
+  /* 头部 */
+  .ph-head{display:flex;align-items:center;gap:11px;padding:16px 16px 10px;flex:none}
+  .icon-btn{
+    width:38px;height:38px;border-radius:50%;background:#fff;display:grid;place-items:center;
+    box-shadow:0 4px 12px rgba(52,44,30,.08);flex:none;font-size:17px;color:var(--ink);
+  }
+  .icon-btn:active{transform:scale(.94)}
+  .kid-avatar{
+    width:40px;height:40px;border-radius:14px;flex:none;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--sky),#9CC4FF);color:#fff;font-weight:800;font-size:15px;
+    box-shadow:0 6px 14px rgba(111,168,255,.35);
+  }
+  .ph-title{min-width:0}
+  .ph-title h1{font-size:16px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ph-title p{font-size:11px;color:var(--sub);margin-top:1px}
+  .ph-head .right{margin-left:auto;display:flex;gap:8px}
+
+  /* 聊天滚动区 */
+  .scroll{flex:1;overflow-y:auto;padding:4px 16px 110px;scrollbar-width:none;position:relative}
+  .scroll::-webkit-scrollbar{display:none}
+
+  .day-divider{text-align:center;font-size:11px;color:#A99C86;margin:6px 0 14px}
+
+  .msg{display:flex;gap:8px;margin-bottom:14px;align-items:flex-start}
+  .msg.kid{justify-content:flex-end}
+  .ai-avatar{
+    width:30px;height:30px;border-radius:10px;flex:none;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--mint),#7FDCC3);color:#fff;font-weight:800;font-size:11px;
+    box-shadow:0 5px 12px rgba(79,195,161,.30);margin-top:2px;
+  }
+  .msg-col{max-width:82%;display:flex;flex-direction:column;gap:8px}
+  .bubble{
+    border-radius:18px;padding:12px 14px;font-size:14px;line-height:1.65;word-break:break-word;
+  }
+  .ai-bubble{
+    background:var(--paper);color:var(--ink);border-top-left-radius:6px;
+    box-shadow:0 6px 16px rgba(52,44,30,.06);white-space:pre-wrap;
+  }
+  .kid-bubble{
+    background:var(--sky-soft);color:#2F4E7A;border-top-right-radius:6px;align-self:flex-end;
+    border:1px solid #D9E7FF;
+  }
+  .bubble b{color:#2F6B57}
+
+  /* AI 回复里的练习卡片 */
+  .practice-card{
+    background:linear-gradient(180deg,#FFF9E9,#FFF3D6);
+    border:1.5px solid #FFE1A6;border-radius:20px;padding:14px 14px 13px;
+    box-shadow:0 10px 22px rgba(255,185,60,.14);
+  }
+  .pc-top{display:flex;align-items:center;gap:8px;margin-bottom:7px;flex-wrap:wrap}
+  .pc-badge{
+    font-size:11px;font-weight:700;color:#8A5A00;background:#FFE9B0;
+    border-radius:999px;padding:3px 9px;
+  }
+  .pc-time{font-size:11px;color:#A98A45}
+  .pc-star{margin-left:auto;display:flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:#B47B0A}
+  .pc-star svg{width:14px;height:14px}
+  .pc-title{font-size:15.5px;font-weight:800;color:#5C4308;line-height:1.4}
+  .pc-meta{font-size:12px;color:#9B8248;margin-top:3px}
+  .pc-btn{
+    margin-top:11px;width:100%;height:42px;border-radius:14px;
+    background:linear-gradient(135deg,var(--sun),#FFB43F);color:#4A3406;font-weight:800;font-size:14.5px;
+    box-shadow:0 8px 16px rgba(255,185,60,.30);transition:.15s;
+  }
+  .pc-btn:active:not(:disabled){transform:scale(.98)}
+  .pc-btn:disabled{cursor:default;opacity:.72}
+  .pc-btn.loading{display:flex;align-items:center;justify-content:center;gap:8px}
+  .spin{
+    width:14px;height:14px;border-radius:50%;border:2px solid rgba(74,52,6,.25);
+    border-top-color:#4A3406;animation:spin .8s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ---------------- 内联答题面板 ---------------- */
+  .inline-panel{
+    background:var(--paper);border-radius:24px;box-shadow:0 10px 26px rgba(52,44,30,.08);
+    padding:14px 14px 16px;margin:2px 0 16px;border:2px solid #FFE9BF;
+    animation:panelIn .28s ease;
+  }
+  @keyframes panelIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .ip-head{display:flex;align-items:center;gap:8px}
+  .ip-pill{font-size:11px;font-weight:700;color:#3E6DB6;background:var(--sky-soft);border-radius:999px;padding:3px 9px}
+  .ip-count{font-size:12.5px;color:var(--sub)}
+  .ip-count b{color:var(--ink);font-size:14px}
+  .ip-close{
+    margin-left:auto;width:30px;height:30px;border-radius:50%;background:#F6F1E7;
+    display:grid;place-items:center;font-size:13px;color:#8B7F6C;
+  }
+  .ip-close:active{transform:scale(.92)}
+  .ip-mid{display:flex;align-items:center;gap:10px;margin:9px 0 11px;flex-wrap:wrap}
+  .q-progress{display:flex;gap:5px;flex:1}
+  .q-progress i{width:16px;height:6px;border-radius:999px;background:var(--line);transition:.2s}
+  .q-progress i.done{background:var(--mint)}
+  .q-progress i.now{background:var(--sun)}
+  .toggle{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--sub);cursor:pointer;user-select:none}
+  .toggle input{display:none}
+  .toggle .track{
+    width:30px;height:18px;border-radius:999px;background:#E2D9C8;position:relative;transition:.18s;flex:none;
+  }
+  .toggle .track::after{
+    content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;
+    background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18);transition:.18s;
+  }
+  .toggle input:checked + .track{background:var(--mint)}
+  .toggle input:checked + .track::after{left:14px}
+
+  .q-card-inline{
+    background:#FFFDF7;border:1px solid #F3E9D4;border-radius:18px;padding:16px 14px 17px;
+    text-align:center;font-size:19px;line-height:1.55;white-space:pre-wrap;word-break:break-word;
+  }
+  .q-card-inline .q-label{
+    display:inline-block;font-size:10.5px;font-weight:700;color:#3E6DB6;background:var(--sky-soft);
+    border-radius:999px;padding:2px 8px;margin-bottom:8px;letter-spacing:.5px;
+  }
+  .answer-area{margin-top:12px}
+  .opt{
+    display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:#fff;
+    border:2px solid transparent;border-radius:16px;padding:12px 13px;font-size:17px;
+    margin-bottom:9px;box-shadow:0 4px 12px rgba(52,44,30,.05);transition:.14s;
+  }
+  .opt:last-child{margin-bottom:0}
+  .opt:active:not(:disabled){transform:scale(.987)}
+  .opt .letter{
+    width:32px;height:32px;border-radius:10px;background:var(--sky-soft);color:#3E6DB6;
+    display:grid;place-items:center;font-size:14px;font-weight:800;flex:none;
+  }
+  .opt .box{
+    width:22px;height:22px;border-radius:8px;border:1.5px solid #D8CDBB;background:#fff;
+    display:grid;place-items:center;color:#fff;flex:none;margin-left:auto;font-size:12px;
+  }
+  .opt.picked{border-color:var(--sun);background:var(--sun-soft)}
+  .opt.right{border-color:var(--mint);background:var(--mint-soft)}
+  .opt.right .letter{background:var(--mint);color:#fff}
+  .opt.right .box{background:var(--mint);border-color:var(--mint)}
+  .opt.wrong{border-color:#F0A9A2;background:var(--danger-soft)}
+  .opt.wrong .letter{background:#F3B7B1;color:#8E2F28}
+  .opt.wrong .box{background:#F3B7B1;border-color:#F3B7B1}
+  .opt:disabled{cursor:default}
+  .opt.dim{opacity:.55}
+
+  .big-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .big-pair button{
+    height:76px;border-radius:18px;background:#fff;box-shadow:0 5px 14px rgba(52,44,30,.06);
+    font-size:18px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    border:2px solid transparent;
+  }
+  .big-pair .mark{font-size:23px;line-height:1;font-weight:800}
+  .big-pair .yes .mark{color:var(--mint)}
+  .big-pair .no .mark{color:var(--danger)}
+  .big-pair button.right{border-color:var(--mint);background:var(--mint-soft)}
+  .big-pair button.wrong{border-color:#F0A9A2;background:var(--danger-soft)}
+  .big-pair button.dim{opacity:.55}
+
+  .fill-row{display:flex;gap:9px;margin-top:12px}
+  .fill-row input{
+    flex:1;min-width:0;height:52px;border-radius:16px;border:2px solid #E8DECB;background:#fff;
+    text-align:center;font-size:22px;font-weight:700;outline:none;
+  }
+  .fill-row input:focus{border-color:var(--sun)}
+  .fill-row input:disabled{background:#FBF7EF;color:#8B7F6C}
+  .fill-row button{
+    width:86px;height:52px;border-radius:16px;background:var(--sky-soft);color:#3E6DB6;
+    font-weight:800;font-size:15px;flex:none;
+  }
+  .fill-row button:active{transform:scale(.97)}
+
+  .fb{margin-top:11px;border-radius:14px;padding:11px 12px;font-size:13px;line-height:1.6}
+  .fb.ok{background:var(--mint-soft);color:#22684F}
+  .fb.bad{background:var(--danger-soft);color:#8E2F28}
+  .fb .fb-title{font-weight:800;font-size:13.5px;display:flex;align-items:center;gap:6px}
+  .fb .fb-explain{display:block;margin-top:4px;color:#4E6172;font-size:12.5px}
+  .fb.bad .fb-explain{color:#7C5A56}
+
+  .next-btn{
+    margin-top:12px;width:100%;height:46px;border-radius:15px;
+    background:linear-gradient(135deg,var(--sun),#FFB43F);color:#4A3406;font-weight:800;font-size:15px;
+    box-shadow:0 8px 16px rgba(255,185,60,.26);
+  }
+  .next-btn:active{transform:scale(.985)}
+
+  /* 结算 */
+  .done-card{text-align:center;padding:10px 6px 4px}
+  .done-star{
+    width:64px;height:64px;margin:2px auto 8px;display:grid;place-items:center;
+    background:var(--sun-soft);border-radius:22px;
+    animation:pop .5s ease;
+  }
+  .done-star svg{width:36px;height:36px;color:var(--sun)}
+  @keyframes pop{0%{transform:scale(.6) rotate(-10deg)}60%{transform:scale(1.12) rotate(4deg)}100%{transform:scale(1)}}
+  .done-card h3{font-size:19px;color:#5C4308}
+  .done-card .done-main{font-size:14px;color:var(--ink);margin-top:5px}
+  .done-card .done-main b{color:#C98A00;font-size:16px}
+  .done-card .done-sub{font-size:12px;color:var(--sub);margin-top:4px}
+  .done-actions{display:flex;gap:9px;margin-top:14px}
+  .done-actions button{flex:1;height:44px;border-radius:14px;font-weight:800;font-size:14px}
+  .done-actions .again{background:linear-gradient(135deg,var(--sun),#FFB43F);color:#4A3406}
+  .done-actions .back{background:#F6F1E7;color:#6B5E49}
+
+  .done-line{
+    display:flex;align-items:center;gap:8px;justify-content:center;
+    font-size:12px;color:#6B7C74;background:#F2FAF6;border:1px dashed #CBE9DC;
+    border-radius:12px;padding:8px 12px;margin:0 14px 16px;
+  }
+  .done-line .done-dot{width:8px;height:8px;border-radius:50%;background:var(--mint);flex:none}
+
+  .ip-loading{display:flex;flex-direction:column;align-items:center;gap:10px;padding:26px 0 22px;color:var(--sub);font-size:13px}
+  .ip-loading .spin{border-color:rgba(255,185,60,.25);border-top-color:var(--sun);width:22px;height:22px}
+
+  /* 收起后的继续芯片 */
+  .resume-chip{
+    position:absolute;left:50%;bottom:88px;transform:translateX(-50%);
+    display:flex;align-items:center;gap:7px;padding:9px 16px;border-radius:999px;
+    background:#fff;border:1.5px solid #FFE1A6;box-shadow:0 10px 24px rgba(52,44,30,.14);
+    font-size:12.5px;font-weight:700;color:#8A5A00;white-space:nowrap;z-index:6;
+  }
+  .resume-chip::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--sun);flex:none}
+  .resume-chip.hidden{display:none}
+
+  /* 底部输入栏 */
+  .composer{
+    flex:none;display:flex;align-items:center;gap:9px;padding:10px 14px 20px;
+    background:linear-gradient(180deg,rgba(255,248,236,0),var(--cream) 34%);
+    position:absolute;left:0;right:0;bottom:0;z-index:5;
+  }
+  .composer .plus{
+    width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;
+    box-shadow:0 4px 12px rgba(52,44,30,.08);font-size:17px;color:#9A8B72;flex:none;
+  }
+  .composer .input-wrap{
+    flex:1;display:flex;align-items:center;background:#fff;border-radius:999px;padding:0 6px 0 15px;
+    box-shadow:0 4px 12px rgba(52,44,30,.08);height:42px;
+  }
+  .composer input{border:0;outline:none;background:none;flex:1;font-size:13.5px;color:var(--ink);min-width:0}
+  .composer input::placeholder{color:#B3A794}
+  .composer .send{
+    width:32px;height:32px;border-radius:50%;flex:none;
+    background:linear-gradient(135deg,var(--sun),#FFB43F);display:grid;place-items:center;color:#4A3406;
+    box-shadow:0 4px 10px rgba(255,185,60,.35);
+  }
+  .composer .send svg{width:15px;height:15px}
+
+  /* 收起确认半屏 */
+  .sheet-mask{
+    position:absolute;inset:0;background:rgba(31,39,51,.34);z-index:20;
+    display:flex;align-items:flex-end;transition:.18s;
+  }
+  .sheet-mask.hidden{display:none}
+  .sheet{
+    width:100%;background:var(--paper);border-radius:26px 26px 0 0;padding:20px 18px 26px;
+    animation:sheetIn .22s ease;
+  }
+  @keyframes sheetIn{from{transform:translateY(30px);opacity:.5}to{transform:none;opacity:1}}
+  .sheet h3{font-size:16px;text-align:center}
+  .sheet p{font-size:12px;color:var(--sub);text-align:center;margin:6px 0 14px}
+  .sheet button{width:100%;height:46px;border-radius:14px;font-weight:700;font-size:14px;margin-top:8px}
+  .sheet .hold{background:linear-gradient(135deg,var(--sun),#FFB43F);color:#4A3406}
+  .sheet .quit{background:var(--danger-soft);color:#A0362E}
+  .sheet .plain{background:#F6F1E7;color:#6B5E49}
+
+  /* ---------------- 右侧说明 ---------------- */
+  .notes{width:400px;max-width:92vw;display:flex;flex-direction:column;gap:14px}
+  .note-card{background:#fff;border-radius:20px;padding:18px 20px;box-shadow:var(--shadow)}
+  .note-card h2{font-size:15px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  .note-card h2 .idx{
+    width:22px;height:22px;border-radius:8px;background:var(--sun-soft);color:#8A5A00;
+    display:grid;place-items:center;font-size:11.5px;font-weight:800;flex:none;
+  }
+  .note-card p{font-size:12.5px;color:#55606E;line-height:1.75}
+  .note-card p + p{margin-top:6px}
+  .note-card b{color:var(--ink)}
+  .swatches{display:flex;gap:8px;margin:10px 0 4px;flex-wrap:wrap}
+  .sw{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;color:var(--sub)}
+  .sw i{width:34px;height:26px;border-radius:9px;border:1px solid rgba(0,0,0,.06)}
+  .decisions{margin:8px 0 0;padding-left:0;list-style:none}
+  .decisions li{font-size:12.5px;color:#55606E;line-height:1.7;padding-left:18px;position:relative;margin-top:6px}
+  .decisions li::before{content:"";position:absolute;left:2px;top:7px;width:7px;height:7px;border-radius:50%;background:var(--mint)}
+  .tag{display:inline-block;font-size:10.5px;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--mint-soft);color:#22684F;margin-right:4px}
+  .tag.blue{background:var(--sky-soft);color:#3E6DB6}
+  .tag.sun{background:var(--sun-soft);color:#8A5A00}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="brand"><span class="logo">AI</span><span>AI Hub · 孩子端原型 · 问 AI 老师</span></div>
+  <div class="hint">可点击：开始练习 → 答题 → ✕ 收起 → 继续 → 结算</div>
+</div>
+
+<main class="stage">
+  <div class="phone-wrap">
+    <div class="phone">
+      <div class="phone-body">
+        <div class="ph-head">
+          <button class="icon-btn" aria-label="返回">‹</button>
+          <div class="kid-avatar">豪</div>
+          <div class="ph-title">
+            <h1>豪豪的专属对话</h1>
+            <p>问 AI 老师 · 二年级</p>
+          </div>
+          <div class="right"><button class="icon-btn" aria-label="更多">⋯</button></div>
+        </div>
+
+        <div class="scroll" id="chat">
+          <div class="day-divider">今天 16:20</div>
+
+          <div class="msg ai">
+            <div class="ai-avatar">AI</div>
+            <div class="msg-col">
+              <div class="ai-bubble">36 + 27 这样算：先算个位，6 + 7 = 13，写 3 进 1；再算十位，3 + 2 + 1 = 6。所以 36 + 27 = 63。要不要马上练 5 道试试？</div>
+            </div>
+          </div>
+
+          <div class="msg kid">
+            <div class="bubble kid-bubble">好呀，但是我怕算错……</div>
+          </div>
+
+          <div class="msg ai">
+            <div class="ai-avatar">AI</div>
+            <div class="msg-col">
+              <div class="ai-bubble">没关系，答错了我会把思路讲给你听。做完还能拿星星。</div>
+
+              <div class="practice-card" id="practiceCard">
+                <div class="pc-top">
+                  <span class="pc-badge">数学 · 第 3 单元</span>
+                  <span class="pc-time">约 1 分钟</span>
+                  <span class="pc-star">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg>
+                    答对得星
+                  </span>
+                </div>
+                <div class="pc-title">两位数加减法 · 来一组练习</div>
+                <div class="pc-meta">5 题 · 单选题 / 填空题 / 判断题</div>
+                <button class="pc-btn" id="startBtn">开始练习</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="practiceSlot"></div>
+        </div>
+
+        <button class="resume-chip hidden" id="resumeChip">继续练习 · 第 1/5 题</button>
+
+        <div class="composer">
+          <button class="plus" aria-label="更多">+</button>
+          <div class="input-wrap">
+            <input id="composerInput" placeholder="问问 AI 老师…" autocomplete="off">
+            <button class="send" aria-label="发送">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4l17.5-8.4c.8-.4.8-1.6 0-2L3.4 1.6c-.7-.3-1.5.2-1.5 1v5.6c0 .5.3.9.8 1l11.7 1.8-11.7 1.8c-.5.1-.8.5-.8 1v5.6c0 .8.8 1.3 1.5 1z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="sheet-mask hidden" id="sheetMask">
+          <div class="sheet">
+            <h3>练习还做到一半</h3>
+            <p>收起后进度会保留，聊天里点「继续练习」就能接着做。</p>
+            <button class="hold" id="holdBtn">先收起，等会儿继续</button>
+            <button class="quit" id="quitBtn">放弃本次练习</button>
+            <button class="plain" id="cancelSheet">继续答题</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="phone-caption">孩子端 · 问 AI 老师（新配色）</div>
+  </div>
+
+  <aside class="notes">
+    <div class="note-card">
+      <h2><span class="idx">1</span>聊天面板新配色</h2>
+      <p>孩子对话从深色换成孩子版调色板：奶油底、白色 AI 气泡、天蓝孩子气泡、太阳黄做按钮和强调；家长侧普通对话保持原深色不动。</p>
+      <div class="swatches">
+        <span class="sw"><i style="background:#FFF8EC"></i>cream</span>
+        <span class="sw"><i style="background:#FFFFFF"></i>paper</span>
+        <span class="sw"><i style="background:#E4F6EF"></i>mint</span>
+        <span class="sw"><i style="background:#E8F0FF"></i>sky</span>
+        <span class="sw"><i style="background:#FFF3D6"></i>sun</span>
+        <span class="sw"><i style="background:#FDEDEB"></i>danger</span>
+      </div>
+    </div>
+
+    <div class="note-card">
+      <h2><span class="idx">2</span>出题入口与内联答题</h2>
+      <p><span class="tag sun">入口</span>AI 视对话内容在回复末尾给一张「来一组练习」卡片（学科 / 单元 / 题量 / 预计时长），<b>点了才出题</b>，不点不打扰。</p>
+      <p><span class="tag blue">复用</span>点卡片后，在聊天列表里直接嵌一块答题面板，沿用练习页的题型标签、题卡、选项、对错反馈与解析，不再跳页。</p>
+      <p><span class="tag">自动下一题</span>默认开启：答对约 1 秒后自动切下一题；<b>答错会停下来让你看解析</b>，点「下一题」再走。面板头部可随时关掉自动。</p>
+    </div>
+
+    <div class="note-card">
+      <h2><span class="idx">3</span>收起、取消与结算</h2>
+      <ul class="decisions">
+        <li>面板右上角 ✕ 打开选择：<b>先收起</b>（进度保留，底部出现「继续练习 · 第 x/5 题」芯片）或 <b>放弃本次</b>（本次作废，不记成绩）。</li>
+        <li>做完就地结算：答对数、星星进账、错题进错题本；可以直接「再来一组」或回到聊天。</li>
+        <li>聊天里也留一条完成记录，家长在报告里照旧能看到这次练习。</li>
+      </ul>
+    </div>
+
+    <div class="note-card">
+      <h2><span class="idx">4</span>边界</h2>
+      <p>内联快速练习只收单选、填空、判断这类能即时判分的题型；简答题仍需家长判分，不会出现在这里。面板收起或退出聊天页，本次答题状态保留在会话里，直到做完或放弃。</p>
+    </div>
+  </aside>
+</main>
+
+<script>
+(function () {
+  var QUESTIONS = [
+    {
+      type: 'choice', label: '单选题',
+      q: '36 + 27 = ?',
+      options: ['53', '63', '62', '73'],
+      answer: 1,
+      explain: '个位 6+7=13，写 3 进 1；十位 3+2+1=6，所以是 63。'
+    },
+    {
+      type: 'fill', label: '填空题',
+      q: '54 − 28 = ?',
+      answer: '26',
+      explain: '个位 4 不够减 8，向十位借 1：14−8=6；十位 5 借走 1 再减 2，得 2。答案是 26。'
+    },
+    {
+      type: 'judge', label: '判断题',
+      q: '32 − 17 = 25，这个算式对吗？',
+      answer: false,
+      explain: '个位 2 不够减 7，借位后 12−7=5；十位 3 借走 1 再减 1，得 1。32−17=15，所以这个算式不对。'
+    },
+    {
+      type: 'choice', label: '单选题',
+      q: '68 − 29 = ?',
+      options: ['39', '49', '38', '41'],
+      answer: 0,
+      explain: '个位 8 不够减 9，借位后 18−9=9；十位 6 借走 1 再减 2，得 3。答案是 39。'
+    },
+    {
+      type: 'fill', label: '填空题',
+      q: '25 + 38 = ?',
+      answer: '63',
+      explain: '个位 5+8=13，写 3 进 1；十位 2+3+1=6。答案是 63。'
+    }
+  ];
+  var TOTAL = QUESTIONS.length;
+  var STAR_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg>';
+
+  var chat = document.getElementById('chat');
+  var slot = document.getElementById('practiceSlot');
+  var card = document.getElementById('practiceCard');
+  var startBtn = document.getElementById('startBtn');
+  var resumeChip = document.getElementById('resumeChip');
+  var sheetMask = document.getElementById('sheetMask');
+  var composerInput = document.getElementById('composerInput');
+
+  var state = {
+    started: false,
+    open: false,
+    idx: 0,
+    results: [],
+    chosen: null,
+    answered: false,
+    lastCorrect: null,
+    auto: true,
+    timer: null
+  };
+
+  function clearTimer() {
+    if (state.timer) { clearTimeout(state.timer); state.timer = null; }
+  }
+
+  function scrollToSlot() {
+    window.setTimeout(function () {
+      if (slot.scrollIntoView) slot.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }, 30);
+  }
+
+  function updateCard() {
+    if (state.started && state.open) {
+      startBtn.disabled = true;
+      startBtn.classList.remove('loading');
+      startBtn.textContent = '练习中 · 第 ' + (Math.min(state.idx + 1, TOTAL)) + '/' + TOTAL + ' 题';
+    }
+  }
+
+  function markAnsweredCorrect() {
+    var count = state.results.filter(function (x) { return x === true; }).length;
+    return count;
+  }
+
+  function renderQuestion() {
+    var q = QUESTIONS[state.idx];
+    var dots = '';
+    for (var i = 0; i < TOTAL; i += 1) {
+      var cls = i < state.idx || (state.results[i] !== null && state.results[i] !== undefined && state.answered && i === state.idx) ? 'done' : (i === state.idx ? 'now' : '');
+      if (i === state.idx && state.answered) cls = 'done';
+      dots += '<i class="' + cls + '"></i>';
+    }
+
+    var body = '';
+    if (q.type === 'choice') {
+      body += '<div class="answer-area" id="answerArea">' + q.options.map(function (opt, i) {
+        var cls = 'opt';
+        var box = '';
+        if (state.answered) {
+          var isRight = i === q.answer;
+          var isChosen = state.chosen === i;
+          if (isRight) cls += ' right';
+          else if (isChosen) cls += ' wrong';
+          else cls += ' dim';
+          box = '<span class="box">' + (isRight ? '✓' : (isChosen ? '✕' : '')) + '</span>';
+        } else {
+          box = '<span class="box"></span>';
+        }
+        return '<button class="' + cls + '" data-opt="' + i + '" ' + (state.answered ? 'disabled' : '') + '>' +
+          '<span class="letter">' + 'ABCD'[i] + '</span><span>' + opt + '</span>' + box + '</button>';
+      }).join('') + '</div>';
+    } else if (q.type === 'judge') {
+      var yesCls = 'yes', noCls = 'no';
+      if (state.answered) {
+        if (q.answer === true) yesCls += ' right';
+        else noCls += ' right';
+        if (state.chosen === true && q.answer !== true) yesCls += ' wrong';
+        if (state.chosen === false && q.answer !== false) noCls += ' wrong';
+        if (state.chosen !== true) yesCls += ' dim';
+        if (state.chosen !== false) noCls += ' dim';
+      }
+      body += '<div class="big-pair" id="answerArea">' +
+        '<button class="' + yesCls + '" data-judge="1" ' + (state.answered ? 'disabled' : '') + '><span class="mark">✓</span>对</button>' +
+        '<button class="' + noCls + '" data-judge="0" ' + (state.answered ? 'disabled' : '') + '><span class="mark">✕</span>错</button>' +
+        '</div>';
+    } else {
+      body += '<div class="fill-row" id="answerArea">' +
+        '<input id="fillInput" inputmode="decimal" placeholder="填答案" value="' + (state.answered && state.chosen != null ? String(state.chosen) : '') + '" ' + (state.answered ? 'disabled' : '') + '>' +
+        '<button id="fillSubmit" ' + (state.answered ? 'disabled' : '') + '>确定</button>' +
+        '</div>';
+    }
+
+    var feedback = '';
+    if (state.answered) {
+      feedback = '<div class="fb ' + (state.lastCorrect ? 'ok' : 'bad') + '">' +
+        '<span class="fb-title">' + (state.lastCorrect ? '✓ 答对啦！' : '✕ 这次没答对') + '</span>' +
+        (state.lastCorrect ? '' : '<span class="fb-explain">正确答案：' + answerText(q) + '</span>') +
+        '<span class="fb-explain">' + q.explain + '</span>' +
+        '</div>';
+    }
+
+    var next = '';
+    if (state.answered) {
+      var last = state.idx >= TOTAL - 1;
+      next = '<button class="next-btn" id="nextBtn">' + (last ? '看结果' : '下一题') + '</button>';
+    }
+
+    slot.innerHTML = '<div class="inline-panel" id="panel">' +
+      '<div class="ip-head">' +
+        '<span class="ip-pill">数学练习</span>' +
+        '<span class="ip-count">第 <b>' + (state.idx + 1) + '</b>/' + TOTAL + ' 题</span>' +
+        '<button class="ip-close" id="closeBtn" aria-label="收起练习">✕</button>' +
+      '</div>' +
+      '<div class="ip-mid">' +
+        '<div class="q-progress">' + dots + '</div>' +
+        '<label class="toggle"><input type="checkbox" id="autoToggle" ' + (state.auto ? 'checked' : '') + '><span class="track"></span>答对自动下一题</label>' +
+      '</div>' +
+      '<div class="q-card-inline"><span class="q-label">' + q.label + '</span><br>' + q.q + '</div>' +
+      body + feedback + next +
+      '</div>';
+
+    bindPanel();
+    if (!state.answered) {
+      var fillInput = document.getElementById('fillInput');
+      if (fillInput) {
+        fillInput.focus({ preventScroll: true });
+        fillInput.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') submitFill();
+        });
+      }
+    }
+  }
+
+  function answerText(q) {
+    if (q.type === 'choice') return q.options[q.answer];
+    if (q.type === 'judge') return q.answer ? '对' : '错';
+    return q.answer;
+  }
+
+  function bindPanel() {
+    var closeBtn = document.getElementById('closeBtn');
+    if (closeBtn) closeBtn.addEventListener('click', askClose);
+    var autoToggle = document.getElementById('autoToggle');
+    if (autoToggle) {
+      autoToggle.addEventListener('change', function () {
+        state.auto = autoToggle.checked;
+        if (state.auto && state.answered && state.lastCorrect) {
+          clearTimer();
+          state.timer = window.setTimeout(advance, 900);
+        }
+      });
+    }
+    var area = document.getElementById('answerArea');
+    if (area) {
+      area.querySelectorAll('[data-opt]').forEach(function (btn) {
+        btn.addEventListener('click', function () { answerChoice(Number(btn.getAttribute('data-opt'))); });
+      });
+      area.querySelectorAll('[data-judge]').forEach(function (btn) {
+        btn.addEventListener('click', function () { answerJudge(btn.getAttribute('data-judge') === '1'); });
+      });
+    }
+    var fillSubmit = document.getElementById('fillSubmit');
+    if (fillSubmit) fillSubmit.addEventListener('click', submitFill);
+    var nextBtn = document.getElementById('nextBtn');
+    if (nextBtn) nextBtn.addEventListener('click', function () {
+      clearTimer();
+      advance();
+    });
+  }
+
+  function submitFill() {
+    if (state.answered) return;
+    var input = document.getElementById('fillInput');
+    if (!input) return;
+    var value = String(input.value || '').trim().replace(/\s+/g, '');
+    if (!value) { input.focus(); return; }
+    answerFill(value);
+  }
+
+  function answerChoice(i) {
+    if (state.answered) return;
+    var q = QUESTIONS[state.idx];
+    state.chosen = i;
+    settle(i === q.answer);
+  }
+
+  function answerJudge(value) {
+    if (state.answered) return;
+    var q = QUESTIONS[state.idx];
+    state.chosen = value;
+    settle(value === q.answer);
+  }
+
+  function answerFill(value) {
+    if (state.answered) return;
+    var q = QUESTIONS[state.idx];
+    state.chosen = value;
+    settle(value === String(q.answer));
+  }
+
+  function settle(correct) {
+    state.answered = true;
+    state.lastCorrect = correct;
+    state.results[state.idx] = correct;
+    renderQuestion();
+    scrollToSlot();
+    updateCard();
+    if (correct && state.auto) {
+      clearTimer();
+      state.timer = window.setTimeout(advance, 1000);
+    }
+  }
+
+  function advance() {
+    clearTimer();
+    if (state.idx >= TOTAL - 1) { renderDone(); return; }
+    state.idx += 1;
+    state.chosen = null;
+    state.answered = false;
+    state.lastCorrect = null;
+    renderQuestion();
+    scrollToSlot();
+    updateCard();
+  }
+
+  function renderDone() {
+    var correct = markAnsweredCorrect();
+    slot.innerHTML = '<div class="inline-panel"><div class="done-card">' +
+      '<div class="done-star">' + STAR_SVG + '</div>' +
+      '<h3>太棒了，做完啦！</h3>' +
+      '<div class="done-main">答对 <b>' + correct + '/' + TOTAL + '</b> 题 · 星星 <b>+' + correct + '</b> 已进账</div>' +
+      '<div class="done-sub">' + (correct === TOTAL ? '全对，真厉害！' : '做错的题已放进错题本，之后可以再练。') + '</div>' +
+      '<div class="done-actions">' +
+        '<button class="back" id="backBtn">回到聊天</button>' +
+        '<button class="again" id="againBtn">再来一组</button>' +
+      '</div></div></div>';
+    startBtn.disabled = false;
+    startBtn.classList.remove('loading');
+    startBtn.textContent = '已完成 · 答对 ' + correct + '/' + TOTAL;
+    document.getElementById('backBtn').addEventListener('click', finishToChat);
+    document.getElementById('againBtn').addEventListener('click', function () {
+      resetState();
+      openPractice(true);
+    });
+    scrollToSlot();
+  }
+
+  function finishToChat() {
+    var correct = markAnsweredCorrect();
+    state.open = false;
+    state.started = false;
+    clearTimer();
+    resumeChip.classList.add('hidden');
+    slot.innerHTML = '<div class="done-line"><span class="done-dot"></span><span>练习完成 · 数学 · 答对 ' + correct + '/' + TOTAL + ' · 星星 +' + correct + '</span></div>';
+    startBtn.disabled = false;
+    startBtn.classList.remove('loading');
+    startBtn.textContent = '再来一组';
+    startBtn.onclick = function () {
+      startBtn.onclick = null;
+      resetState();
+      openPractice(true);
+    };
+    scrollToSlot();
+  }
+
+  function resetState() {
+    clearTimer();
+    startBtn.onclick = null;
+    state.started = false;
+    state.open = false;
+    state.idx = 0;
+    state.results = [];
+    state.chosen = null;
+    state.answered = false;
+    state.lastCorrect = null;
+    resumeChip.classList.add('hidden');
+    slot.innerHTML = '';
+  }
+
+  function openPractice(regenerate) {
+    state.started = true;
+    state.open = true;
+    resumeChip.classList.add('hidden');
+    startBtn.disabled = true;
+    startBtn.classList.add('loading');
+    startBtn.innerHTML = '<span class="spin"></span>正在出题…';
+    if (regenerate) {
+      state.idx = 0;
+      state.results = [];
+      state.chosen = null;
+      state.answered = false;
+      state.lastCorrect = null;
+    }
+    slot.innerHTML = '<div class="inline-panel"><div class="ip-loading"><span class="spin"></span>正在按数学·第 3 单元出 5 道题…</div></div>';
+    scrollToSlot();
+    window.setTimeout(function () {
+      if (!state.started || !state.open) return;
+      startBtn.classList.remove('loading');
+      startBtn.textContent = '练习中 · 第 1/' + TOTAL + ' 题';
+      renderQuestion();
+      scrollToSlot();
+    }, 1200);
+  }
+
+  startBtn.addEventListener('click', function () {
+    if (startBtn.onclick) return; // 卡片处于「继续/再来一组」模式时由 onclick 处理
+    if (state.started) return;
+    resetState();
+    openPractice(false);
+  });
+
+  function askClose() {
+    if (!state.open) return;
+    clearTimer();
+    sheetMask.classList.remove('hidden');
+  }
+
+  document.getElementById('holdBtn').addEventListener('click', function () {
+    sheetMask.classList.add('hidden');
+    state.open = false;
+    slot.innerHTML = '';
+    startBtn.disabled = false;
+    startBtn.classList.remove('loading');
+    startBtn.textContent = '练习中 · 点这里继续';
+    startBtn.onclick = function () {
+      startBtn.onclick = null;
+      startBtn.disabled = true;
+      startBtn.textContent = '练习中 · 第 ' + (state.idx + 1) + '/' + TOTAL + ' 题';
+      state.open = true;
+      resumeChip.classList.add('hidden');
+      renderQuestion();
+      scrollToSlot();
+    };
+    resumeChip.textContent = '继续练习 · 第 ' + (state.idx + 1) + '/' + TOTAL + ' 题';
+    resumeChip.classList.remove('hidden');
+  });
+
+  resumeChip.addEventListener('click', function () {
+    if (!state.started) return;
+    state.open = true;
+    resumeChip.classList.add('hidden');
+    startBtn.disabled = true;
+    startBtn.classList.remove('loading');
+    startBtn.textContent = '练习中 · 第 ' + (state.idx + 1) + '/' + TOTAL + ' 题';
+    renderQuestion();
+    scrollToSlot();
+  });
+
+  document.getElementById('quitBtn').addEventListener('click', function () {
+    sheetMask.classList.add('hidden');
+    var wasStarted = state.started;
+    resetState();
+    startBtn.textContent = '开始练习';
+    startBtn.disabled = false;
+    if (wasStarted) {
+      slot.innerHTML = '<div class="done-line"><span class="done-dot" style="background:#C9BCA6"></span><span>已放弃本次练习，没有记成绩</span></div>';
+    }
+  });
+
+  document.getElementById('cancelSheet').addEventListener('click', function () {
+    sheetMask.classList.add('hidden');
+    if (state.answered) {
+      if (state.lastCorrect && state.auto) {
+        state.timer = window.setTimeout(advance, 600);
+      }
+    }
+  });
+
+  composerInput.addEventListener('focus', function () {
+    window.setTimeout(function () {
+      chat.scrollTop = chat.scrollHeight;
+    }, 60);
+  });
+})();
+</script>
+</body>
+</html>

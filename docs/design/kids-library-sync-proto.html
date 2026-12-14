@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>手机知识库 × 孩子资料库 · 同步呈现原型</title>
+<style>
+  :root{
+    --cream:#FFF8EC; --paper:#FFFFFF; --ink:#243043; --sub:#6C7A8C; --line:#EDE6DA;
+    --sun:#FFC94A; --sun-soft:#FFF3D6; --mint:#4FC3A1; --mint-soft:#E4F6EF;
+    --sky:#6FA8FF; --sky-soft:#E8F0FF; --pink:#FF8FA8; --pink-soft:#FFE9EF;
+    --danger:#E5544B; --danger-soft:#FDEDEB;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{min-height:100%}
+  body{
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    color:var(--ink);background:#F3EDE1;line-height:1.55;-webkit-font-smoothing:antialiased;
+  }
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  .top{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:16px 30px;background:#242D3C;color:#fff;
+  }
+  .brand{display:flex;align-items:center;gap:12px;font-size:14px;letter-spacing:.4px}
+  .brand .logo{
+    display:inline-grid;place-items:center;width:34px;height:34px;border-radius:11px;
+    background:linear-gradient(135deg,var(--sun),#FF9E5E);color:#3A2A10;font-weight:800;font-size:13px;
+  }
+  .top .hint{font-size:12px;color:#AEBACB}
+  .stage{
+    display:flex;gap:26px;justify-content:center;align-items:flex-start;
+    padding:30px 20px 40px;flex-wrap:wrap;
+  }
+  .phone-wrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .phone{
+    width:392px;height:812px;border-radius:46px;background:#1F2733;padding:11px;
+    box-shadow:0 34px 70px rgba(40,32,20,.30);flex:none;
+  }
+  .phone-body{
+    width:100%;height:100%;border-radius:36px;background:var(--cream);
+    overflow:hidden;display:flex;flex-direction:column;position:relative;
+  }
+  .cap{font-size:12px;color:#8C8069;letter-spacing:.3px;max-width:392px;text-align:center}
+  .ph-head{display:flex;align-items:center;gap:12px;padding:18px 18px 6px}
+  .icon-btn{
+    width:38px;height:38px;border-radius:50%;background:#fff;display:grid;place-items:center;
+    box-shadow:0 4px 12px rgba(52,44,30,.08);flex:none;font-size:18px;color:var(--ink);
+  }
+  .ph-head h1{font-size:18px;line-height:1.3}
+  .ph-head p{font-size:11px;color:var(--sub);margin-top:1px;line-height:1.5}
+  .ph-head .right{margin-left:auto;display:flex;gap:8px;align-items:center;flex:none}
+  .chip{font-size:11.5px;color:var(--sub);background:#fff;border-radius:999px;padding:7px 12px;box-shadow:0 3px 10px rgba(52,44,30,.06);white-space:nowrap}
+  .scroll{flex:1;overflow-y:auto;padding:6px 16px 26px;scrollbar-width:none}
+  .scroll::-webkit-scrollbar{display:none}
+
+  .sec-title{display:flex;align-items:baseline;gap:8px;font-size:13px;font-weight:700;margin:12px 2px 8px}
+  .sec-title span{font-size:10.5px;color:var(--sub);font-weight:400}
+
+  .child-card{
+    display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;
+    border-radius:18px;padding:12px 13px;margin-bottom:10px;box-shadow:0 6px 16px rgba(52,44,30,.05);
+    transition:transform .12s;
+  }
+  .child-card:active{transform:scale(.985)}
+  .child-avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:21px;flex:none}
+  .child-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+  .cl-top{display:flex;align-items:baseline;gap:7px}
+  .cl-top b{font-size:14.5px}
+  .grade{font-size:10px;color:var(--sub);background:#F6EFE1;border-radius:999px;padding:1px 7px;flex:none}
+  .cl-sub{font-size:11px;color:var(--ink)}
+  .cl-meta{font-size:10.5px;color:var(--sub);line-height:1.5}
+  .chev{color:#C3B79F;font-size:20px;flex:none;margin-left:2px}
+
+  .kb-row{
+    display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:#fff;
+    border-radius:16px;padding:12px 13px;margin-bottom:9px;box-shadow:0 5px 14px rgba(52,44,30,.04);
+  }
+  .kb-row .ic{width:36px;height:36px;border-radius:11px;background:#EFE7F7;display:grid;place-items:center;font-size:17px;flex:none}
+  .kb-row b{font-size:13.5px;display:block}
+  .kb-row small{font-size:10.5px;color:var(--sub)}
+  .kb-row .grow{flex:1;min-width:0}
+
+  .note-card{
+    font-size:10.5px;color:var(--sub);background:#fff;border:1px dashed var(--line);
+    border-radius:12px;padding:9px 11px;line-height:1.65;margin:2px 0 12px;
+  }
+  .note-card.gold{background:#FFF9EA;border:1px solid #F3E2B8;color:#8A6A10}
+  .hintline{
+    display:flex;gap:7px;align-items:flex-start;background:var(--sky-soft);border-radius:13px;
+    padding:9px 11px;font-size:10.5px;color:#3E6DB6;line-height:1.6;margin-bottom:10px;
+  }
+  .embed-bar{
+    background:#fff;border-radius:13px;padding:9px 11px;font-size:10.5px;color:var(--sub);
+    line-height:1.6;margin-bottom:10px;box-shadow:0 4px 12px rgba(52,44,30,.04);
+  }
+  .embed-bar b{color:var(--ink)}
+
+  .seg{display:flex;gap:4px;background:#F1EADB;border-radius:16px;padding:4px;margin:8px 0 10px}
+  .seg button{flex:1;border-radius:12px;padding:6px 4px;font-size:12px;color:var(--sub);line-height:1.3}
+  .seg button small{display:block;font-size:9.5px;margin-top:1px;opacity:.9}
+  .seg button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 4px 10px rgba(52,44,30,.08)}
+
+  .mat-card{
+    display:flex;gap:11px;width:100%;text-align:left;background:#fff;border-radius:16px;
+    padding:12px;margin-bottom:10px;box-shadow:0 5px 14px rgba(52,44,30,.05);
+  }
+  .mat-card:active{transform:scale(.99)}
+  .mat-card.dim{opacity:.9}
+  .mat-card.flat{cursor:default}
+  .mat-icon{width:38px;height:38px;border-radius:12px;background:#F6EFE1;display:grid;place-items:center;font-size:18px;flex:none}
+  .mat-icon.ans{background:#FFF3D6}
+  .mat-icon.media{background:#E8F0FF}
+  .mat-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+  .mat-top{display:flex;align-items:flex-start;gap:8px}
+  .mat-top b{font-size:13.5px;line-height:1.4;word-break:break-all}
+  .mat-tags{display:flex;gap:5px;flex-wrap:wrap}
+  .mat-tags .tag{font-size:9.5px;padding:1px 7px}
+  .tag{font-size:10px;padding:1.5px 8px;border-radius:999px;white-space:nowrap;flex:none;background:#F1EADB;color:var(--sub)}
+  .tag.ok{background:var(--mint-soft);color:#1D7A61}
+  .tag.run{background:var(--sun-soft);color:#96690A;font-weight:700;display:inline-flex;align-items:center;gap:4px}
+  .tag.err{background:var(--danger-soft);color:#A33B33}
+  .tag.cite{background:var(--mint-soft);color:#1D7A61}
+  .tag.cite.off{background:#F3EEE4;color:#9A8B72}
+  .tag.unit{background:var(--sky-soft);color:#3E6DB6}
+  .mat-meta{font-size:10.5px;color:var(--sub);line-height:1.55}
+  .mat-note{font-size:10.5px;color:#8A6A10;background:#FFF9EA;border-radius:8px;padding:4px 8px;line-height:1.55}
+  .mat-err{font-size:10.5px;color:#A33B33;background:var(--danger-soft);border-radius:8px;padding:4px 8px;line-height:1.55}
+
+  .player{display:flex;align-items:center;gap:9px;margin-top:2px}
+  .pbtn{
+    width:34px;height:34px;border-radius:50%;background:var(--sun);color:#3A2A10;
+    display:grid;place-items:center;font-size:14px;flex:none;box-shadow:0 4px 10px rgba(255,185,50,.28);
+  }
+  .pbtn.on{background:var(--mint);color:#fff;box-shadow:0 4px 10px rgba(79,195,161,.3)}
+  .track{flex:1;height:6px;border-radius:99px;background:#F1EADB;overflow:hidden}
+  .track i{display:block;height:100%;border-radius:99px;background:var(--mint);width:0}
+  .track i.run{animation:progress 9s linear forwards}
+  @keyframes progress{from{width:0}to{width:84%}}
+  .time{font-size:10px;color:var(--sub);flex:none}
+
+  .poster{
+    position:relative;height:120px;border-radius:12px;margin-top:2px;
+    background:linear-gradient(120deg,#2C3A52,#4C6690 55%,#7997C9);
+    display:grid;place-items:center;overflow:hidden;
+  }
+  .poster span{position:absolute;left:10px;bottom:8px;font-size:9.5px;color:rgba(255,255,255,.75)}
+  .poster .pbtn{width:40px;height:40px;font-size:16px}
+
+  .spinner{
+    width:14px;height:14px;border-radius:50%;border:2px solid rgba(58,42,16,.22);
+    border-top-color:#3A2A10;animation:spin .8s linear infinite;display:inline-block;flex:none;
+  }
+  .spinner.sm{width:10px;height:10px;border-width:1.5px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .load-note{
+    display:flex;align-items:flex-start;gap:2px;background:#FFF9EA;border:1px solid #F3E2B8;
+    border-radius:14px;padding:10px 12px;font-size:11.5px;color:#8A6A10;line-height:1.6;margin-bottom:10px;
+  }
+  .load-note small{display:block;font-size:10px;color:#A79262;margin-top:1px}
+  .sk-card{display:flex;gap:12px;background:#fff;border-radius:16px;padding:12px;box-shadow:0 6px 16px rgba(52,44,30,.04);margin-bottom:10px}
+  .sk-icon{width:38px;height:38px;border-radius:12px;flex:none;background:linear-gradient(100deg,#F3ECDD 32%,#FBF6EA 50%,#F3ECDD 68%);background-size:220% 100%;animation:shimmer 1.2s ease-in-out infinite}
+  .sk-lines{flex:1;padding-top:3px}
+  .sk-lines i{
+    display:block;height:10px;border-radius:6px;margin-bottom:8px;
+    background:linear-gradient(100deg,#F3ECDD 32%,#FBF6EA 50%,#F3ECDD 68%);
+    background-size:220% 100%;animation:shimmer 1.2s ease-in-out infinite;
+  }
+  .sk-lines i:nth-child(1){width:46%}
+  .sk-lines i:nth-child(2){width:72%;height:8px}
+  .sk-lines i:nth-child(3){width:90%;height:8px}
+  @keyframes shimmer{to{background-position:-220% 0}}
+
+  .preview-meta{display:flex;gap:5px;flex-wrap:wrap;margin:2px 0 8px}
+  .preview-sub{font-size:10.5px;color:var(--sub);margin:0 2px 12px;line-height:1.6}
+  .paper{
+    background:#fff;border-radius:16px;padding:16px;box-shadow:0 6px 16px rgba(52,44,30,.05);
+    font-size:12.5px;line-height:1.85;
+  }
+  .paper h4{font-size:13px;margin:12px 0 3px}
+  .paper h4:first-child{margin-top:0}
+  .paper p{margin:4px 0;color:#3B4657}
+
+  .toast{
+    position:absolute;left:50%;bottom:22px;transform:translateX(-50%);
+    background:#243043;color:#fff;font-size:11.5px;border-radius:12px;padding:9px 14px;
+    max-width:330px;text-align:center;line-height:1.5;box-shadow:0 10px 24px rgba(20,25,35,.25);
+    z-index:5;
+  }
+
+  /* -------- 决策清单 -------- */
+  .notes{
+    width:340px;background:#FFFDF8;border:1px solid #E7DECB;border-radius:20px;padding:20px 20px 18px;
+    box-shadow:0 14px 32px rgba(52,44,30,.08);font-size:12.5px;
+  }
+  .notes h2{font-size:15px;margin-bottom:4px}
+  .notes .sub{font-size:11px;color:var(--sub);margin-bottom:10px;line-height:1.6}
+  .notes .item{padding:10px 0;border-top:1px dashed #EDE2CC;display:flex;gap:9px}
+  .notes .item:first-of-type{border-top:0}
+  .notes .no{
+    flex:none;width:20px;height:20px;border-radius:7px;background:var(--sun);color:#3A2A10;
+    font-size:11px;font-weight:800;display:grid;place-items:center;margin-top:1px;
+  }
+  .notes b{font-size:12.5px}
+  .notes p{font-size:11.5px;color:var(--sub);margin-top:3px;line-height:1.65}
+  .notes .rec{color:#1D7A61;background:var(--mint-soft);border-radius:7px;padding:1px 6px;font-size:10.5px;white-space:nowrap}
+  .notes .ask{color:#96690A;background:var(--sun-soft);border-radius:7px;padding:1px 6px;font-size:10.5px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand"><span class="logo">AI</span> AI Hub · iOS 知识库 <span style="color:#7E8CA0;font-weight:400">/ 手机 ↔ 孩子资料库 · 同步呈现（原型）</span></div>
+  <div class="hint">数据同一份，手机新增读取入口 · 演示数据</div>
+</div>
+
+<div class="stage">
+  <!-- A：知识库 Tab -->
+  <div class="phone-wrap">
+    <div class="phone"><div class="phone-body" data-phone="A"></div></div>
+    <div class="cap">A · 手机「知识库」Tab：顶部新增「孩子的资料库」，与通用库同屏；点孩子直接进资料</div>
+  </div>
+
+  <!-- B：孩子资料库 -->
+  <div class="phone-wrap">
+    <div class="phone"><div class="phone-body" data-phone="B"></div></div>
+    <div class="cap">B · 小明的资料库：先孩子再学科；状态、引用、音视频、正文都在手机上（解析中 9 秒后自动变就绪）</div>
+  </div>
+
+  <!-- C：材料正文 -->
+  <div class="phone-wrap">
+    <div class="phone"><div class="phone-body" data-phone="C"></div></div>
+    <div class="cap">C · 点材料看解析后的正文：与 Web 家长端是同一份；音视频在卡片里直接播</div>
+  </div>
+
+  <!-- 决策清单 -->
+  <aside class="notes">
+    <h2>待拍板 · 同步口径与边界</h2>
+    <div class="sub">孩子的学科资料库和手机知识库本来就是同一个后台的数据。这个原型只定「手机怎么呈现」；默认按建议做，不同意的直接说，我改完再开工。</div>
+
+    <div class="item"><span class="no">1</span><div>
+      <b>入口放在知识库 Tab</b><br><span class="rec">建议</span>
+      <p>「知识库」顶部加「孩子的资料库」分组，通用库留在下面。孩子学习模块不加新入口——那里是给孩子用的，资料库里还有答案材料，多一个入口多一条孩子能翻到的路。</p>
+    </div></div>
+
+    <div class="item"><span class="no">2</span><div>
+      <b>手机端第一版只读</b><br><span class="rec">建议</span>
+      <p>能看学科和材料清单、看正文、听音频、看视频、看解析状态；上传、删除、改引用开关、重建向量留在 Web 家长端。iOS 目前没有上传管线，只读能最快同步；要做手机管理另开一轮。</p>
+    </div></div>
+
+    <div class="item"><span class="no">3</span><div>
+      <b>按孩子 → 学科分组</b><br><span class="rec">建议</span>
+      <p>先选孩子，再按语文/数学/英语分栏（B 屏）。只有一个孩子也显示孩子这一层，为二胎留好结构。</p>
+    </div></div>
+
+    <div class="item"><span class="no">4</span><div>
+      <b>刷新方式</b><br><span class="rec">建议</span>
+      <p>进页面自动拉一次 + 下拉刷新；有「排队中 / 解析中」材料时每 3 秒自动轮询，全部就绪自动停。演示里《口算天天练.pdf》9 秒后自动变「已就绪」，计数跟着变。</p>
+    </div></div>
+
+    <div class="item"><span class="no">5</span><div>
+      <b>音视频播放</b><br><span class="rec">建议 · 唯一后端小改</span>
+      <p>把 <code>/api/documents/:id/file</code> 加进 <code>?t=</code> 只读媒体白名单（一行）。接口已支持 Range，手机用系统播放器直接拖进度；不带这行，手机播放器带不了会话 Cookie。</p>
+    </div></div>
+
+    <div class="item"><span class="no">6</span><div>
+      <b>不再加家长 PIN</b><br><span class="rec">建议</span>
+      <p>知识库在主应用（家长侧）；孩子模式本来就有家长锁，退出要 PIN。这里再加一层只会挡住自己。</p>
+    </div></div>
+
+    <div class="item"><span class="no">7</span><div>
+      <b>失败与重建放在 Web</b><br><span class="rec">建议</span>
+      <p>手机上只展示失败原因（如「图片模糊，识别不出文字」）；重新上传、重建向量在 Web 家长端操作，手机不提供按钮。</p>
+    </div></div>
+
+    <div class="item"><span class="no">8</span><div>
+      <b>「同步」的边界</b><br><span class="ask">口径确认</span>
+      <p>这不是双向同步功能：数据同源（knowledge_bases 里 kind='student' 的记录），手机只是多一个读取入口。Web 上传后手机刷新即见，不存在冲突合并；手机上改不了，也就没有写冲突。</p>
+    </div></div>
+  </aside>
+</div>
+
+<script>
+/* ================= 演示数据（与真实接口字段一致） ================= */
+
+let DOCS = [
+  {
+    id: 'y1', subject: '语文', title: '第一单元复习提纲', type: '教辅', status: 'ready',
+    allow: true, chars: 1842, chunks: 6, unit: '第一单元', source: '第一单元复习提纲.pdf', icon: '📄',
+    text: [
+      '## 一、会认的字（共 24 个）',
+      '秋 气 了 树 叶 片 大 飞 会 个 的 船 两 头 在 里 看 见 闪 星 江 南 可 采 莲',
+      '## 二、会写的字（共 8 个）',
+      '了 子 人 大 月 儿 头 里',
+      '## 三、词语积累',
+      '秋天 树叶 小船 星星 江南 采莲',
+      '## 四、课文回顾',
+      '《秋天》：天气凉了，树叶黄了，一片片叶子从树上落下来……',
+      '《小小的船》：弯弯的月儿小小的船，小小的船儿两头尖……',
+      '《江南》：江南可采莲，莲叶何田田……',
+      '## 五、背诵要求',
+      '《秋天》《小小的船》《江南》三篇必背，下周课堂抽查。',
+    ],
+  },
+  {
+    id: 'y2', subject: '语文', title: '课文朗读《秋天》.mp3', type: '音频', status: 'ready',
+    allow: false, media: 'audio', length: '0:58', note: '班主任发的范读，跟读用', icon: '🎧',
+  },
+  {
+    id: 'y3', subject: '语文', title: '生字默写答案.pdf', type: '答案', status: 'ready',
+    allow: false, chars: 512, chunks: 2, source: '生字默写答案.pdf', icon: '🔑',
+    text: [
+      '## 默写答案',
+      '了（liǎo） 子（zǐ） 人（rén） 大（dà） 月（yuè） 儿（ér） 头（tóu） 里（lǐ）',
+      '## 批改说明',
+      '「月」第二笔是横折钩，孩子容易写成竖撇，注意纠正；「里」先写「日」再写「土」，最后一横要长。',
+    ],
+  },
+  {
+    id: 'm1', subject: '数学', title: '口算天天练.pdf', type: '教辅', status: 'indexing',
+    allow: true, chars: 0, chunks: 0, source: '口算天天练.pdf', icon: '📄',
+  },
+  {
+    id: 'm2', subject: '数学', title: '第二单元错题整理', type: '教辅', status: 'ready',
+    allow: true, chars: 934, chunks: 4, source: '粘贴的文字', icon: '📝',
+    text: [
+      '## 第二单元 错题整理（家长粘贴）',
+      '1. 46 + 27 = 73 ✔ 进位加法已掌握',
+      '2. 70 − 35 = 45 ✘ 应为 35，退位减十位要记得退一',
+      '3. 28 − 9 = 19 ✔ 应用题单位写全了',
+      '## 易错点',
+      '竖式对齐：个位与个位、十位与十位；进位小 1 写在十位上，退位点点在十位。',
+      '## 复习建议',
+      '每天 10 道退位减法口算，连做 3 天，周四再测一次。',
+    ],
+  },
+  {
+    id: 'm3', subject: '数学', title: '课本例题拍照.jpg', type: '教辅', status: 'failed',
+    allow: true, icon: '🖼️', error: '图片模糊，识别不出文字。重拍或重试请在 Web 家长端操作。',
+  },
+  {
+    id: 'e1', subject: '英语', title: 'Unit 3 课文跟读.mp4', type: '视频', status: 'ready',
+    allow: false, media: 'video', length: '1:24', note: '跟读用，只存放和播放', icon: '🎬',
+  },
+  {
+    id: 'e2', subject: '英语', title: 'Unit 3 单词表', type: '教辅', status: 'ready',
+    allow: true, chars: 306, chunks: 2, source: '粘贴的文字', icon: '📝',
+    text: [
+      '## Unit 3 My Friends 单词表',
+      'friend 朋友 / boy 男孩 / girl 女孩',
+      'teacher 老师 / student 学生 / this 这个 / that 那个 / she 她 / he 他',
+      '## 复习提示',
+      'this is、that is 的缩写是 this\'s、that\'s 只用于口语；书写时不缩写。',
+    ],
+  },
+];
+
+const CHILDREN = {
+  ming: { name: '小明', grade: '二年级', avatar: '🦊', color: '#FFC94A' },
+  duo: { name: '朵朵', grade: '学前', avatar: '🐰', color: '#FF8FA8' },
+};
+/* 朵朵的资料不展开，只给汇总数 */
+const DUO_STATS = { total: 2, ready: 2, processing: 0, failed: 0, subjects: [['语文', 2]] };
+
+const GENERAL_KBS = [
+  { icon: '🏠', title: '家庭健康常识', detail: '12 份文档 · 86 段' },
+  { icon: '✈️', title: '假期旅行计划', detail: '4 份文档 · 18 段' },
+  { icon: '📖', title: '读书笔记', detail: '8 份文档 · 41 段' },
+];
+
+/* ================= 状态 ================= */
+
+const phones = {
+  A: { route: { name: 'knowledge' }, tab: 'all', loading: false, toast: '', toastTimer: 0 },
+  B: { route: { name: 'library', childId: 'ming' }, tab: 'all', loading: true, toast: '', toastTimer: 0 },
+  C: { route: { name: 'preview', childId: 'ming', docId: 'y1' }, tab: 'all', loading: false, toast: '', toastTimer: 0 },
+};
+const playing = {};
+
+/* ================= 工具 ================= */
+
+function statsFor(childId) {
+  if (childId !== 'ming') return DUO_STATS;
+  const subjects = {};
+  DOCS.forEach((d) => { subjects[d.subject] = (subjects[d.subject] || 0) + 1; });
+  return {
+    total: DOCS.length,
+    ready: DOCS.filter((d) => d.status === 'ready').length,
+    processing: DOCS.filter((d) => d.status === 'indexing' || d.status === 'pending').length,
+    failed: DOCS.filter((d) => d.status === 'failed').length,
+    subjects: ['语文', '数学', '英语'].map((s) => [s, subjects[s] || 0]),
+  };
+}
+
+function esc(text) {
+  return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function nf(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
+function statusTag(d) {
+  if (d.status === 'ready') return '<span class="tag ok">已就绪</span>';
+  if (d.status === 'failed') return '<span class="tag err">失败</span>';
+  return '<span class="tag run"><span class="spinner sm"></span>解析中</span>';
+}
+
+function childMeta(stats) {
+  const parts = [`${stats.total} 份材料`, `${stats.ready} 份已就绪`];
+  if (stats.processing) parts.push(`${stats.processing} 份解析中`);
+  if (stats.failed) parts.push(`${stats.failed} 份失败`);
+  return parts.join(' · ');
+}
+
+/* ================= 屏 A：知识库 Tab ================= */
+
+function knowledgeHTML() {
+  const ming = statsFor('ming');
+  const duo = statsFor('duo');
+  const childRow = (childId) => {
+    const c = CHILDREN[childId];
+    const s = statsFor(childId);
+    return `
+      <button class="child-card" data-action="open-child" data-child="${childId}">
+        <span class="child-avatar" style="background:${c.color}">${c.avatar}</span>
+        <span class="child-main">
+          <span class="cl-top"><b>${c.name}</b><span class="grade">${c.grade}</span></span>
+          <span class="cl-sub">${s.subjects.map(([name, n]) => `${name} ${n}`).join(' · ')}</span>
+          <span class="cl-meta">${childMeta(s)}</span>
+        </span>
+        <span class="chev">›</span>
+      </button>`;
+  };
+  return `
+    <div class="ph-head">
+      <div><h1>知识库</h1><p>孩子的资料库与通用知识库，同一处</p></div>
+      <div class="right"><button class="icon-btn" data-action="noop-plus" title="新建通用知识库">＋</button></div>
+    </div>
+    <div class="scroll">
+      <div class="sec-title">孩子的资料库 <span>与电脑 Web 同一份</span></div>
+      ${childRow('ming')}
+      ${childRow('duo')}
+      <div class="note-card">资料按孩子 × 学科分开，讲题时只会引用「允许引用」的材料。手机上看和听；上传与开关在电脑 Web 端。</div>
+
+      <div class="sec-title">通用知识库</div>
+      ${GENERAL_KBS.map((kb) => `
+        <button class="kb-row" data-action="noop-kb">
+          <span class="ic">${kb.icon}</span>
+          <span class="grow"><b>${kb.title}</b><small>${kb.detail}</small></span>
+          <span class="chev">›</span>
+        </button>`).join('')}
+      <div class="note-card">通用知识库仍只用于对话与问答；孩子的学科库不会混进这里，也不会出现在问 AI 的知识库下拉里。</div>
+    </div>`;
+}
+
+/* ================= 屏 B：孩子资料库 ================= */
+
+function materialCard(d) {
+  const iconCls = d.type === '答案' ? 'ans' : d.media ? 'media' : '';
+  if (d.media) {
+    const on = Boolean(playing[d.id]);
+    const mediaRow = d.media === 'audio'
+      ? `<div class="player">
+           <button class="pbtn ${on ? 'on' : ''}" data-action="play" data-doc="${d.id}">${on ? '⏸' : '▶'}</button>
+           <div class="track"><i class="${on ? 'run' : ''}"></i></div>
+           <span class="time">${d.length}</span>
+         </div>`
+      : `<div class="poster">
+           <button class="pbtn ${on ? 'on' : ''}" data-action="play" data-doc="${d.id}">${on ? '⏸' : '▶'}</button>
+           <span>${on ? '正在播放（演示）' : '视频 · 点播放（演示）'}</span>
+         </div>`;
+    return `
+      <div class="mat-card flat">
+        <span class="mat-icon ${iconCls}">${d.icon}</span>
+        <span class="mat-main">
+          <span class="mat-top"><b>${d.title}</b></span>
+          <span class="mat-tags"><span class="tag unit">${d.type}</span><span class="tag">${d.subject}</span><span class="tag">只存放和播放</span>${statusTag(d)}</span>
+          <span class="mat-meta">音视频不解析、不进检索，只在讲解之外单独播放。</span>
+          ${d.note ? `<span class="mat-note">备注：${d.note}</span>` : ''}
+          ${mediaRow}
+        </span>
+      </div>`;
+  }
+  const tags = `<span class="tag unit">${d.type}</span><span class="tag">${d.subject}</span>${d.unit ? `<span class="tag">${d.unit}</span>` : ''}${statusTag(d)}<span class="tag cite ${d.allow ? '' : 'off'}">${d.allow ? '允许引用' : '不引用'}</span>`;
+  if (d.status === 'failed') {
+    return `
+      <div class="mat-card flat dim">
+        <span class="mat-icon ${iconCls}">${d.icon}</span>
+        <span class="mat-main">
+          <span class="mat-top"><b>${d.title}</b></span>
+          <span class="mat-tags">${tags}</span>
+          <span class="mat-err">${d.error || '解析失败'}</span>
+        </span>
+      </div>`;
+  }
+  if (d.status !== 'ready') {
+    return `
+      <div class="mat-card flat dim">
+        <span class="mat-icon ${iconCls}">${d.icon}</span>
+        <span class="mat-main">
+          <span class="mat-top"><b>${d.title}</b></span>
+          <span class="mat-tags">${tags}</span>
+          <span class="mat-meta">正在排队解析，完成后自动出现在这里，不用刷新。</span>
+        </span>
+      </div>`;
+  }
+  return `
+    <button class="mat-card" data-action="open-doc" data-doc="${d.id}">
+      <span class="mat-icon ${iconCls}">${d.icon}</span>
+      <span class="mat-main">
+        <span class="mat-top"><b>${d.title}</b></span>
+        <span class="mat-tags">${tags}</span>
+        <span class="mat-meta">${nf(d.chars)} 字 · ${d.chunks} 段${d.source ? ` · 来源：${d.source}` : ''}</span>
+      </span>
+      <span class="chev">›</span>
+    </button>`;
+}
+
+function libraryHTML(ph, phoneId) {
+  const childId = ph.route.childId;
+  const c = CHILDREN[childId];
+  const s = statsFor(childId);
+  const docs = childId === 'ming' ? DOCS : [];
+  const tabs = [['all', '全部', docs.length], ...s.subjects.map(([name, n]) => [name, name, n])];
+  const list = ph.tab === 'all' ? docs : docs.filter((d) => d.subject === ph.tab);
+  const readyDocs = docs.filter((d) => d.status === 'ready' && d.chunks);
+  const chunks = readyDocs.reduce((sum, d) => sum + d.chunks, 0);
+  const indexing = docs.filter((d) => d.status === 'indexing' || d.status === 'pending').length;
+
+  const body = ph.loading
+    ? `<div class="load-note"><span class="spinner"></span><div>正在同步${c.name}的资料库…<small>材料状态和 Web 家长端实时一致</small></div></div>
+       ${'<div class="sk-card"><div class="sk-icon"></div><div class="sk-lines"><i></i><i></i><i></i></div></div>'.repeat(3)}`
+    : (list.length
+      ? list.map(materialCard).join('')
+      : '<div class="note-card">这个学科还没有材料。到电脑 Web 家长端的资料库里上传，手机刷新就能看到。</div>');
+
+  return `
+    <div class="ph-head">
+      <button class="icon-btn" data-action="back">‹</button>
+      <div><h1>${c.name}的资料库</h1><p>${c.grade} · 与电脑 Web 同一份</p></div>
+      <div class="right"><button class="chip" data-action="refresh">刷新</button></div>
+    </div>
+    <div class="scroll">
+      <div class="seg">
+        ${tabs.map(([key, label, n]) => `<button class="${ph.tab === key ? 'on' : ''}" data-action="tab" data-tab="${key}">${label}<small>${n}</small></button>`).join('')}
+      </div>
+      <div class="embed-bar"><b>向量：${readyDocs.length} 份材料 · ${chunks} 段已生成</b>${indexing ? '；解析中的材料完成后自动补' : ''}。需要重建向量请到 Web 家长端。</div>
+      <div class="hintline"><span>🔒</span><span>手机上只读：能看清单、看正文、听音频、看视频；上传、删除、引用开关、重建向量在电脑 Web 端。</span></div>
+      ${body}
+    </div>
+    ${ph.toast ? `<div class="toast">${esc(ph.toast)}</div>` : ''}`;
+}
+
+/* ================= 屏 C：材料正文 ================= */
+
+function previewHTML(ph) {
+  const d = DOCS.find((x) => x.id === ph.docId) || DOCS[0];
+  const c = CHILDREN[ph.childId] || CHILDREN.ming;
+  if (d.media) {
+    const on = Boolean(playing[d.id]);
+    return `
+      <div class="ph-head">
+        <button class="icon-btn" data-action="back">‹</button>
+        <div><h1>${d.title}</h1><p>${d.subject} · ${d.type} · 只存放和播放</p></div>
+      </div>
+      <div class="scroll">
+        <div class="preview-meta"><span class="tag unit">${d.type}</span><span class="tag">${d.subject}</span><span class="tag ok">已就绪</span></div>
+        <div class="paper">
+          <div class="poster" style="height:180px">
+            <button class="pbtn ${on ? 'on' : ''}" data-action="play" data-doc="${d.id}">${on ? '⏸' : '▶'}</button>
+            <span>${on ? '正在播放（演示）' : '点播放（演示）'}</span>
+          </div>
+          <p style="margin-top:10px;color:var(--sub)">音视频不解析、不进检索，只在讲解之外单独播放；原文件就是 Web 家长端上传的那一份。</p>
+        </div>
+      </div>`;
+  }
+  return `
+    <div class="ph-head">
+      <button class="icon-btn" data-action="back">‹</button>
+      <div><h1 style="font-size:16px">${d.title}</h1><p>${c.name} · ${d.subject} · ${d.type}</p></div>
+    </div>
+    <div class="scroll">
+      <div class="preview-meta">
+        <span class="tag ok">已就绪</span><span class="tag cite ${d.allow ? '' : 'off'}">${d.allow ? '允许引用' : '不引用'}</span>
+        ${d.unit ? `<span class="tag unit">${d.unit}</span>` : ''}
+      </div>
+      <div class="preview-sub">来源：${d.source || '粘贴的文字'} · ${nf(d.chars)} 字 · ${d.chunks} 段</div>
+      <article class="paper">
+        ${(d.text || []).map((line) => line.startsWith('## ') ? `<h4>${esc(line.slice(3))}</h4>` : `<p>${esc(line)}</p>`).join('')}
+      </article>
+      <div class="note-card" style="margin-top:12px">正文是解析后的文本，与 Web 家长端看的是同一份；原文件（PDF / 照片）在 Web 上更清楚。手机只读。</div>
+    </div>`;
+}
+
+/* ================= 渲染与交互 ================= */
+
+function render(phoneId) {
+  const ph = phones[phoneId];
+  const el = document.querySelector(`.phone-body[data-phone="${phoneId}"]`);
+  if (!el) return;
+  if (ph.route.name === 'knowledge') el.innerHTML = knowledgeHTML(phoneId);
+  else if (ph.route.name === 'library') el.innerHTML = libraryHTML(ph, phoneId);
+  else el.innerHTML = previewHTML(ph);
+}
+
+function renderAll() { Object.keys(phones).forEach(render); }
+
+function flash(phoneId, text) {
+  const ph = phones[phoneId];
+  ph.toast = text;
+  render(phoneId);
+  clearTimeout(ph.toastTimer);
+  ph.toastTimer = setTimeout(() => { ph.toast = ''; render(phoneId); }, 2400);
+}
+
+function openLibrary(phoneId, childId) {
+  const ph = phones[phoneId];
+  ph.route = { name: 'library', childId };
+  ph.tab = 'all';
+  ph.loading = true;
+  render(phoneId);
+  setTimeout(() => { ph.loading = false; render(phoneId); }, 650);
+}
+
+document.addEventListener('click', (event) => {
+  const target = event.target.closest('[data-action]');
+  if (!target) return;
+  const body = target.closest('.phone-body');
+  if (!body) return;
+  const phoneId = body.dataset.phone;
+  const ph = phones[phoneId];
+  const action = target.dataset.action;
+
+  if (action === 'open-child') {
+    openLibrary(phoneId, target.dataset.child);
+    return;
+  }
+  if (action === 'tab') {
+    ph.tab = target.dataset.tab;
+    render(phoneId);
+    return;
+  }
+  if (action === 'refresh') {
+    ph.loading = true;
+    render(phoneId);
+    setTimeout(() => {
+      ph.loading = false;
+      flash(phoneId, '已刷新：和 Web 家长端对齐过了');
+    }, 520);
+    return;
+  }
+  if (action === 'back') {
+    if (ph.route.name === 'preview') {
+      openLibrary(phoneId, ph.route.childId || 'ming');
+    } else {
+      ph.route = { name: 'knowledge' };
+      render(phoneId);
+    }
+    return;
+  }
+  if (action === 'open-doc') {
+    const doc = DOCS.find((d) => d.id === target.dataset.doc);
+    if (!doc || doc.status !== 'ready') return;
+    ph.route = { name: 'preview', childId: ph.route.childId || 'ming', docId: doc.id };
+    render(phoneId);
+    return;
+  }
+  if (action === 'play') {
+    const docId = target.dataset.doc;
+    playing[docId] = !playing[docId];
+    renderAll();
+    return;
+  }
+  if (action === 'noop-plus') { flash(phoneId, '新建通用知识库保持原样，本次不动'); return; }
+  if (action === 'noop-kb') { flash(phoneId, '通用知识库的文档页保持原样，本次不动'); return; }
+});
+
+/* ================= 演示：解析中的材料 9 秒后自动就绪（模拟轮询） ================= */
+
+setTimeout(() => {
+  const m1 = DOCS.find((d) => d.id === 'm1');
+  if (!m1 || m1.status !== 'indexing') return;
+  m1.status = 'ready';
+  m1.chars = 720;
+  m1.chunks = 3;
+  renderAll();
+  Object.keys(phones).forEach((phoneId) => {
+    const ph = phones[phoneId];
+    if (ph.route.name === 'library' && ph.route.childId === 'ming') {
+      flash(phoneId, '口算天天练.pdf 解析好了，点开就能看正文');
+    }
+  });
+}, 9000);
+
+/* 首屏渲染：B 先出骨架屏，650ms 后出材料 */
+renderAll();
+setTimeout(() => { phones.B.loading = false; render('B'); }, 650);
+</script>
+</body>
+</html>

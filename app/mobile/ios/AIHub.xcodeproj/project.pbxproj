@@ -1,0 +1,394 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		14 /* AIHubApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8 /* AIHubApp.swift */; };
+		16 /* NativeAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15 /* NativeAPI.swift */; };
+		16A3D2D0E88062A97D8B82A0 /* PracticeWidget.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 2714358072E2C13C2FAB3AF7 /* PracticeWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		21 /* AppIcon1024.png in Resources */ = {isa = PBXBuildFile; fileRef = 20 /* AppIcon1024.png */; };
+		23 /* AppIcon60x60@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = 22 /* AppIcon60x60@2x.png */; };
+		24742B54B93307BE0A4C55AC /* PracticeActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4254C812BB927DDB7086762C /* PracticeActivityAttributes.swift */; };
+		25 /* AppIcon60x60@3x.png in Resources */ = {isa = PBXBuildFile; fileRef = 24 /* AppIcon60x60@3x.png */; };
+		27 /* AppIcon76x76@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = 26 /* AppIcon76x76@2x.png */; };
+		29 /* AppIcon83.5x83.5@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = 28 /* AppIcon83.5x83.5@2x.png */; };
+		31 /* ResumeModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30 /* ResumeModule.swift */; };
+		33 /* Workbench.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32 /* Workbench.swift */; };
+		35 /* LearningModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34 /* LearningModule.swift */; };
+		37 /* VideoModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36 /* VideoModule.swift */; };
+		39 /* KidsModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38 /* KidsModule.swift */; };
+		41 /* KidsPractice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40 /* KidsPractice.swift */; };
+		99286014E67E82FB2C5B87B8 /* PracticeReminder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3907C1E55E90F2F512A4B405 /* PracticeReminder.swift */; };
+		BCB5C6EB1D81EBCE3C0B0C77 /* PracticeWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = D26E377DD5527589928127BD /* PracticeWidget.swift */; };
+		E8865FD1909A22E368A2967B /* PracticeActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4254C812BB927DDB7086762C /* PracticeActivityAttributes.swift */; };
+		F54469BE80DB516C49351795 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9F3A1716E5CEEED6D4AB71F4 /* Foundation.framework */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		88B9B797F096DD0A1F0060A4 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 2C6B9FD3F15A484E9FBD3A8C;
+			remoteInfo = PracticeWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		FAC5B763E41F2379A297060D /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				16A3D2D0E88062A97D8B82A0 /* PracticeWidget.appex in Embed App Extensions */,
+			);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		15 /* NativeAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeAPI.swift; sourceTree = "<group>"; };
+		20 /* AppIcon1024.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Icons/AppIcon1024.png; sourceTree = "<group>"; };
+		22 /* AppIcon60x60@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "Icons/AppIcon60x60@2x.png"; sourceTree = "<group>"; };
+		24 /* AppIcon60x60@3x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "Icons/AppIcon60x60@3x.png"; sourceTree = "<group>"; };
+		26 /* AppIcon76x76@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "Icons/AppIcon76x76@2x.png"; sourceTree = "<group>"; };
+		2714358072E2C13C2FAB3AF7 /* PracticeWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PracticeWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		28 /* AppIcon83.5x83.5@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "Icons/AppIcon83.5x83.5@2x.png"; sourceTree = "<group>"; };
+		30 /* ResumeModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResumeModule.swift; sourceTree = "<group>"; };
+		32 /* Workbench.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Workbench.swift; sourceTree = "<group>"; };
+		34 /* LearningModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearningModule.swift; sourceTree = "<group>"; };
+		36 /* VideoModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoModule.swift; sourceTree = "<group>"; };
+		38 /* KidsModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KidsModule.swift; sourceTree = "<group>"; };
+		3907C1E55E90F2F512A4B405 /* PracticeReminder.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PracticeReminder.swift; sourceTree = "<group>"; };
+		40 /* KidsPractice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KidsPractice.swift; sourceTree = "<group>"; };
+		4254C812BB927DDB7086762C /* PracticeActivityAttributes.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PracticeActivityAttributes.swift; sourceTree = "<group>"; };
+		8 /* AIHubApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIHubApp.swift; sourceTree = "<group>"; };
+		9 /* AIHub.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = AIHub.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		9F3A1716E5CEEED6D4AB71F4 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		D26E377DD5527589928127BD /* PracticeWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = PracticeWidget.swift; path = PracticeWidget/PracticeWidget.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		F7095FBF000C4BC83C5F91D6 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F54469BE80DB516C49351795 /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		3 = {
+			isa = PBXGroup;
+			children = (
+				15 /* NativeAPI.swift */,
+				8 /* AIHubApp.swift */,
+				4 /* Products */,
+				20 /* AppIcon1024.png */,
+				22 /* AppIcon60x60@2x.png */,
+				24 /* AppIcon60x60@3x.png */,
+				26 /* AppIcon76x76@2x.png */,
+				28 /* AppIcon83.5x83.5@2x.png */,
+				30 /* ResumeModule.swift */,
+				32 /* Workbench.swift */,
+				34 /* LearningModule.swift */,
+				36 /* VideoModule.swift */,
+				38 /* KidsModule.swift */,
+				40 /* KidsPractice.swift */,
+				E7CF5E6F361FA5D5BE4AD689 /* Frameworks */,
+				4254C812BB927DDB7086762C /* PracticeActivityAttributes.swift */,
+				3907C1E55E90F2F512A4B405 /* PracticeReminder.swift */,
+				D26E377DD5527589928127BD /* PracticeWidget.swift */,
+			);
+			sourceTree = "<group>";
+		};
+		4 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				9 /* AIHub.app */,
+				2714358072E2C13C2FAB3AF7 /* PracticeWidget.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		BD72DB26BEA4C2B2ED580C8A /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				9F3A1716E5CEEED6D4AB71F4 /* Foundation.framework */,
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
+		E7CF5E6F361FA5D5BE4AD689 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				BD72DB26BEA4C2B2ED580C8A /* iOS */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		2C6B9FD3F15A484E9FBD3A8C /* PracticeWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8DBB8BE077E4D294B4C93B3C /* Build configuration list for PBXNativeTarget "PracticeWidget" */;
+			buildPhases = (
+				C9B5FEDA0594D76BEB78E273 /* Sources */,
+				F7095FBF000C4BC83C5F91D6 /* Frameworks */,
+				FFD9CAB57DEAAF9815833A5E /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PracticeWidget;
+			productName = PracticeWidget;
+			productReference = 2714358072E2C13C2FAB3AF7 /* PracticeWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		5 /* AIHub */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 10 /* Build configuration list for PBXNativeTarget "AIHub" */;
+			buildPhases = (
+				11 /* Sources */,
+				17 /* Resources */,
+				FAC5B763E41F2379A297060D /* Embed App Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				E49716336F239B242D3639E0 /* PBXTargetDependency */,
+			);
+			name = AIHub;
+			productName = AIHub;
+			productReference = 9 /* AIHub.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		1 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = 2 /* Build configuration list for PBXProject "AIHub" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 3;
+			productRefGroup = 4 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				5 /* AIHub */,
+				2C6B9FD3F15A484E9FBD3A8C /* PracticeWidget */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		17 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				21 /* AppIcon1024.png in Resources */,
+				23 /* AppIcon60x60@2x.png in Resources */,
+				25 /* AppIcon60x60@3x.png in Resources */,
+				27 /* AppIcon76x76@2x.png in Resources */,
+				29 /* AppIcon83.5x83.5@2x.png in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FFD9CAB57DEAAF9815833A5E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		11 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				14 /* AIHubApp.swift in Sources */,
+				16 /* NativeAPI.swift in Sources */,
+				31 /* ResumeModule.swift in Sources */,
+				33 /* Workbench.swift in Sources */,
+				35 /* LearningModule.swift in Sources */,
+				37 /* VideoModule.swift in Sources */,
+				39 /* KidsModule.swift in Sources */,
+				41 /* KidsPractice.swift in Sources */,
+				E8865FD1909A22E368A2967B /* PracticeActivityAttributes.swift in Sources */,
+				99286014E67E82FB2C5B87B8 /* PracticeReminder.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C9B5FEDA0594D76BEB78E273 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				24742B54B93307BE0A4C55AC /* PracticeActivityAttributes.swift in Sources */,
+				BCB5C6EB1D81EBCE3C0B0C77 /* PracticeWidget.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		E49716336F239B242D3639E0 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = PracticeWidget;
+			target = 2C6B9FD3F15A484E9FBD3A8C /* PracticeWidget */;
+			targetProxy = 88B9B797F096DD0A1F0060A4 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		12 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = Simulator.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
+				CODE_SIGN_STYLE = Manual;
+				DEVELOPMENT_TEAM = "";
+				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 24TAJ47FPC;
+				INFOPLIST_FILE = Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = com.noetix.xxxxxtxt;
+				PRODUCT_NAME = AIHub;
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = noetix;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		13 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = Simulator.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
+				CODE_SIGN_STYLE = Manual;
+				DEVELOPMENT_TEAM = "";
+				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 24TAJ47FPC;
+				INFOPLIST_FILE = Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = com.noetix.xxxxxtxt;
+				PRODUCT_NAME = AIHub;
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = noetix;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		82254212215FEDB423A7DF7F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CURRENT_PROJECT_VERSION = 32;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = PracticeWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
+				MARKETING_VERSION = 0.8.20;
+				PRODUCT_BUNDLE_IDENTIFIER = com.noetix.xxxxxtxt.PracticeWidget;
+				PRODUCT_NAME = PracticeWidget;
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		FBF666EB942794A5C77E60AE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CURRENT_PROJECT_VERSION = 32;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = PracticeWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
+				MARKETING_VERSION = 0.8.20;
+				PRODUCT_BUNDLE_IDENTIFIER = com.noetix.xxxxxtxt.PracticeWidget;
+				PRODUCT_NAME = PracticeWidget;
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		10 /* Build configuration list for PBXNativeTarget "AIHub" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				12 /* Debug */,
+				13 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		2 /* Build configuration list for PBXProject "AIHub" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6 /* Debug */,
+				7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		8DBB8BE077E4D294B4C93B3C /* Build configuration list for PBXNativeTarget "PracticeWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FBF666EB942794A5C77E60AE /* Release */,
+				82254212215FEDB423A7DF7F /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 1 /* Project object */;
+}

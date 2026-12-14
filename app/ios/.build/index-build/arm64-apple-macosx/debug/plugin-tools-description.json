@@ -1,0 +1,231 @@
+{
+  "builtTestProducts" : [
+
+  ],
+  "copyCommands" : {
+
+  },
+  "explicitTargetDependencyImportCheckingMode" : {
+    "none" : {
+
+    }
+  },
+  "generatedSourceTargetSet" : [
+
+  ],
+  "pluginDescriptions" : [
+
+  ],
+  "swiftCommands" : {
+    "C.AIHubClient-arm64-apple-macosx-debug.module" : {
+      "executable" : "/Applications/Xcode26.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc",
+      "fileList" : "/Users/noetix/workspace/PersonalWorkSpace/app/ios/.build/index-build/arm64-apple-macosx/debug/AIHubClient.build/sources",
+      "importPath" : "/Users/noetix/workspace/PersonalWorkSpace/app/ios/.build/index-build/arm64-apple-macosx/debug/Modules",
+      "inputs" : [
+        {
+          "kind" : "file",
+          "name" : "/Users/noetix/workspace/PersonalWorkSpace/app/ios/Sources/AIHubClient/AIHubClient.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noetix/workspace/PersonalWorkSpace/app/ios/.build/index-build/arm64-apple-macosx/debug/swift-version--15CB9365817B67D7.txt"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noetix/workspace/PersonalWorkSpace/app/ios/.build/index-build/arm64-apple-macosx/debug/AIHubClient.build/sources"
+        }
+      ],
+      "isLibrary" : true,
+      "moduleName" : "AIHubClient",
+      "moduleOutputPath" : "/Users/noetix/workspace/PersonalWorkSpace/app/ios/.build/index-build/arm64-apple-macosx/debug/Modules/AIHubClient.swiftmodule",
+      "objects" : [
+        "/Users/noetix/workspace/PersonalWorkSpace/app/ios/.build/index-build/arm64-apple-macosx/debug/AIHubClient.build/AIHubClient.swift.o"
+      ],
+      "otherArguments" : [
+        "-target",
+        "arm64-apple-macosx12.0",
+        "-incremental",
+        "-enable-batch-mode",
+        "-serialize-diagnostics",
+        "-Onone",
+        "-enable-testing",
+        "-j10",
+        "-DSWIFT_PACKAGE",
+        "-DDEBUG",
+        "-DSWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE",
+        "-module-cache-path",
+        "/Users/noetix/workspace/PersonalWorkSpace/app/ios/.build/index-build/arm64-apple-macosx/debug/ModuleCache",
+        "-parseable-output",
+        "-parse-as-library",
+        "-emit-objc-header",
+        "-emit-objc-header-path",
+        "/Users/noetix/workspace/PersonalWorkSpace/app/ios/.build/index-build/arm64-apple-macosx/debug/AIHubClient.build/include/AIHubClient-Swift.h",
+        "-swift-version",
+        "5",
+        "-Xfrontend",
+        "-experimental-lazy-typecheck",
+        "-Xfrontend",
+        "-experimental-skip-all-function-bodies",
+        "-Xfrontend",
+        "-experimental-allow-module-with-compiler-errors",
+        "-Xfrontend",
+        "-empty-abi-descriptor",
+        "-plugin-path",
+        "/Applications/Xcode26.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing",
+        "-sdk",
+        "/Applications/Xcode26.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.4.sdk",
+        "-F",
+        "/Applications/Xcode26.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
+        "-I",
+        "/Applications/Xcode26.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+        "-L",
+        "/Applications/Xcode26.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+        "-g",
+        "-Xcc",
+        "-isysroot",
+        "-Xcc",
+        "/Applications/Xcode26.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.4.sdk",
+        "-Xcc",
+        "-F",
+        "-Xcc",
+        "/Applications/Xcode26.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
+        "-Xcc",
+        "-fPIC",
+        "-Xcc",
+        "-g",
+        "-package-name",
+        "ios"
+      ],
+      "outputFileMapPath" : "/Users/noetix/workspace/PersonalWorkSpace/app/ios/.build/index-build/arm64-apple-macosx/debug/AIHubClient.build/output-file-map.json",
+      "outputs" : [
+        {
+          "kind" : "file",
+          "name" : "/Users/noetix/workspace/PersonalWorkSpace/app/ios/.build/index-build/arm64-apple-macosx/debug/Modules/AIHubClient.swiftmodule"
+        }
+      ],
+      "prepareForIndexing" : true,
+      "sources" : [
+        "/Users/noetix/workspace/PersonalWorkSpace/app/ios/Sources/AIHubClient/AIHubClient.swift"
+      ],
+      "tempsPath" : "/Users/noetix/workspace/PersonalWorkSpace/app/ios/.build/index-build/arm64-apple-macosx/debug/AIHubClient.build",
+      "wholeModuleOptimization" : false
+    }
+  },
+  "swiftFrontendCommands" : {
+
+  },
+  "swiftTargetScanArgs" : {
+    "AIHubClient" : [
+      "/Applications/Xcode26.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc",
+      "-module-name",
+      "AIHubClient",
+      "-package-name",
+      "ios",
+      "-c",
+      "/Users/noetix/workspace/PersonalWorkSpace/app/ios/Sources/AIHubClient/AIHubClient.swift",
+      "-I",
+      "/Users/noetix/workspace/PersonalWorkSpace/app/ios/.build/index-build/arm64-apple-macosx/debug/Modules",
+      "-target",
+      "arm64-apple-macosx12.0",
+      "-incremental",
+      "-enable-batch-mode",
+      "-serialize-diagnostics",
+      "-Onone",
+      "-enable-testing",
+      "-j10",
+      "-DSWIFT_PACKAGE",
+      "-DDEBUG",
+      "-DSWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE",
+      "-module-cache-path",
+      "/Users/noetix/workspace/PersonalWorkSpace/app/ios/.build/index-build/arm64-apple-macosx/debug/ModuleCache",
+      "-parseable-output",
+      "-parse-as-library",
+      "-emit-objc-header",
+      "-emit-objc-header-path",
+      "/Users/noetix/workspace/PersonalWorkSpace/app/ios/.build/index-build/arm64-apple-macosx/debug/AIHubClient.build/include/AIHubClient-Swift.h",
+      "-swift-version",
+      "5",
+      "-Xfrontend",
+      "-experimental-lazy-typecheck",
+      "-Xfrontend",
+      "-experimental-skip-all-function-bodies",
+      "-Xfrontend",
+      "-experimental-allow-module-with-compiler-errors",
+      "-Xfrontend",
+      "-empty-abi-descriptor",
+      "-plugin-path",
+      "/Applications/Xcode26.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing",
+      "-sdk",
+      "/Applications/Xcode26.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.4.sdk",
+      "-F",
+      "/Applications/Xcode26.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
+      "-I",
+      "/Applications/Xcode26.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+      "-L",
+      "/Applications/Xcode26.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+      "-g",
+      "-Xcc",
+      "-isysroot",
+      "-Xcc",
+      "/Applications/Xcode26.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.4.sdk",
+      "-Xcc",
+      "-F",
+      "-Xcc",
+      "/Applications/Xcode26.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
+      "-Xcc",
+      "-fPIC",
+      "-Xcc",
+      "-g",
+      "-package-name",
+      "ios",
+      "-driver-use-frontend-path",
+      "/Applications/Xcode26.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc"
+    ]
+  },
+  "targetDependencyMap" : {
+    "AIHubClient" : [
+
+    ]
+  },
+  "testDiscoveryCommands" : {
+
+  },
+  "testEntryPointCommands" : {
+
+  },
+  "traitConfiguration" : {
+    "default" : {
+
+    }
+  },
+  "writeCommands" : {
+    "/Users/noetix/workspace/PersonalWorkSpace/app/ios/.build/index-build/arm64-apple-macosx/debug/AIHubClient.build/sources" : {
+      "alwaysOutOfDate" : false,
+      "inputs" : [
+        {
+          "kind" : "virtual",
+          "name" : "<sources-file-list>"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noetix/workspace/PersonalWorkSpace/app/ios/Sources/AIHubClient/AIHubClient.swift"
+        }
+      ],
+      "outputFilePath" : "/Users/noetix/workspace/PersonalWorkSpace/app/ios/.build/index-build/arm64-apple-macosx/debug/AIHubClient.build/sources"
+    },
+    "/Users/noetix/workspace/PersonalWorkSpace/app/ios/.build/index-build/arm64-apple-macosx/debug/swift-version--15CB9365817B67D7.txt" : {
+      "alwaysOutOfDate" : true,
+      "inputs" : [
+        {
+          "kind" : "virtual",
+          "name" : "<swift-get-version>"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Applications/Xcode26.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc"
+        }
+      ],
+      "outputFilePath" : "/Users/noetix/workspace/PersonalWorkSpace/app/ios/.build/index-build/arm64-apple-macosx/debug/swift-version--15CB9365817B67D7.txt"
+    }
+  }
+}

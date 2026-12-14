@@ -1,0 +1,12 @@
+{
+  "": {
+    "swift-dependencies": "/Users/noetix/workspace/PersonalWorkSpace/app/ios/.build/index-build/arm64-apple-macosx/debug/AIHubClient.build/primary.swiftdeps"
+  },
+  "/Users/noetix/workspace/PersonalWorkSpace/app/ios/Sources/AIHubClient/AIHubClient.swift": {
+    "dependencies": "/Users/noetix/workspace/PersonalWorkSpace/app/ios/.build/index-build/arm64-apple-macosx/debug/AIHubClient.build/AIHubClient.d",
+    "object": "/Users/noetix/workspace/PersonalWorkSpace/app/ios/.build/index-build/arm64-apple-macosx/debug/AIHubClient.build/AIHubClient.swift.o",
+    "swiftmodule": "/Users/noetix/workspace/PersonalWorkSpace/app/ios/.build/index-build/arm64-apple-macosx/debug/AIHubClient.build/AIHubClient~partial.swiftmodule",
+    "swift-dependencies": "/Users/noetix/workspace/PersonalWorkSpace/app/ios/.build/index-build/arm64-apple-macosx/debug/AIHubClient.build/AIHubClient.swiftdeps",
+    "diagnostics": "/Users/noetix/workspace/PersonalWorkSpace/app/ios/.build/index-build/arm64-apple-macosx/debug/AIHubClient.build/AIHubClient.dia"
+  }
+}

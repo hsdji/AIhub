@@ -1,0 +1,1318 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>孩子练习 · 语音反馈原型</title>
+<style>
+  :root{
+    --cream:#FFF8EC; --paper:#FFFFFF; --ink:#243043; --sub:#6C7A8C; --line:#EDE6DA;
+    --sun:#FFC94A; --sun-soft:#FFF3D6; --mint:#4FC3A1; --mint-soft:#E4F6EF;
+    --sky:#6FA8FF; --sky-soft:#E8F0FF; --pink:#FF8FA8; --pink-soft:#FFE9EF;
+    --danger:#E5544B; --danger-soft:#FDEDEB; --lav:#9D8CFF;
+    --shadow:0 18px 40px rgba(52,44,30,.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{min-height:100%}
+  body{
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    color:var(--ink);background:#F3EDE1;line-height:1.55;-webkit-font-smoothing:antialiased;
+  }
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  .top{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:18px 30px;background:#242D3C;color:#fff;
+  }
+  .brand{display:flex;align-items:center;gap:12px;font-size:14px;letter-spacing:.4px}
+  .brand .logo{
+    display:inline-grid;place-items:center;width:34px;height:34px;border-radius:11px;
+    background:linear-gradient(135deg,var(--sun),#FF9E5E);color:#3A2A10;font-weight:800;font-size:13px;
+  }
+  .top .hint{font-size:12px;color:#AEBACB}
+  .stage{
+    display:flex;gap:34px;justify-content:center;align-items:flex-start;
+    padding:34px 24px 70px;flex-wrap:wrap;
+  }
+
+  /* ---------------- 手机 ---------------- */
+  .phone-wrap{display:flex;flex-direction:column;align-items:center;gap:14px}
+  .phone{
+    width:392px;height:812px;border-radius:46px;background:#1F2733;padding:11px;
+    box-shadow:0 34px 70px rgba(40,32,20,.30);flex:none;
+  }
+  .phone-body{
+    width:100%;height:100%;border-radius:36px;background:var(--cream);
+    overflow:hidden;display:flex;flex-direction:column;position:relative;
+  }
+  .ph-head{
+    display:flex;align-items:center;gap:12px;padding:18px 18px 6px;
+  }
+  .ph-head .icon-btn{
+    width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;
+    box-shadow:0 4px 12px rgba(52,44,30,.08);flex:none;
+  }
+  .ph-head .icon-btn:active{transform:scale(.94)}
+  .ph-head h1{font-size:18px;line-height:1.25}
+  .ph-head p{font-size:11.5px;color:var(--sub);margin-top:1px}
+  .ph-head .right{margin-left:auto;display:flex;gap:8px}
+  .ph-head .icon-btn.off{opacity:.45}
+  .stars{display:flex;gap:7px;padding:4px 20px 10px}
+  .stars .star{width:26px;height:26px;flex:none;color:#DCCFB8;transition:.25s}
+  .stars .star.on{color:var(--sun);filter:drop-shadow(0 2px 3px rgba(255,185,50,.32))}
+  .stars .star.bad{color:#E7DAC8}
+  .stars .star.wait{color:var(--sky)}
+  .stars .star.now{transform:scale(1.12)}
+  .stars .star.pop{animation:pop .45s ease}
+  @keyframes pop{0%{transform:scale(.6) rotate(-14deg)}55%{transform:scale(1.35) rotate(8deg)}100%{transform:scale(1) rotate(0)}}
+  .scroll{flex:1;overflow-y:auto;padding:2px 18px 22px;scrollbar-width:none}
+  .scroll::-webkit-scrollbar{display:none}
+
+  .q-meta{display:flex;align-items:center;gap:8px;margin:8px 0 10px;flex-wrap:wrap}
+  .q-type{
+    font-size:11.5px;padding:3px 10px;border-radius:999px;background:var(--sky-soft);color:#3E6DB6;
+    font-weight:600;
+  }
+  .q-unit{font-size:11.5px;color:#9A8B72}
+  .q-read{
+    margin-left:auto;display:flex;align-items:center;gap:5px;font-size:12px;color:#8A6A10;
+    background:var(--sun-soft);padding:6px 11px;border-radius:999px;font-weight:600;
+  }
+  .q-read:active{transform:scale(.96)}
+  .q-card{
+    background:#fff;border-radius:24px;padding:24px 18px 26px;text-align:center;
+    box-shadow:0 8px 20px rgba(52,44,30,.06);font-size:23px;line-height:1.55;
+    white-space:pre-wrap;word-break:break-word;
+  }
+  .q-card .q-hint{display:block;font-size:12px;color:var(--sub);margin-top:10px;font-weight:400}
+  .answer-area{margin-top:16px}
+  .opt{
+    display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;
+    border:2px solid transparent;border-radius:20px;padding:15px 15px;font-size:20px;
+    margin-bottom:11px;box-shadow:0 5px 14px rgba(52,44,30,.05);transition:.14s;
+  }
+  .opt:active:not(:disabled){transform:scale(.985)}
+  .opt .letter{
+    width:36px;height:36px;border-radius:12px;background:var(--sky-soft);color:#3E6DB6;
+    display:grid;place-items:center;font-size:15px;font-weight:800;flex:none;
+  }
+  .opt .box{
+    width:26px;height:26px;border-radius:9px;border:1.5px solid #D8CDBB;background:#fff;
+    display:grid;place-items:center;color:#fff;flex:none;
+  }
+  .opt .box.on{background:var(--mint);border-color:var(--mint)}
+  .opt.picked{border-color:var(--sun);background:var(--sun-soft)}
+  .opt.right{border-color:var(--mint);background:var(--mint-soft)}
+  .opt.right .letter{background:var(--mint);color:#fff}
+  .opt.wrong{border-color:#F0A9A2;background:var(--danger-soft)}
+  .opt.wrong .letter{background:#F3B7B1;color:#8E2F28}
+  .opt:disabled{cursor:default}
+  .opt.dim{opacity:.55}
+  .big-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  .big-pair button{
+    height:86px;border-radius:22px;background:#fff;box-shadow:0 6px 16px rgba(52,44,30,.06);
+    font-size:20px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    border:2px solid transparent;
+  }
+  .big-pair .mark{font-size:26px;line-height:1;font-weight:800}
+  .big-pair .yes .mark{color:var(--mint)}
+  .big-pair .no .mark{color:var(--danger)}
+  .big-pair button.right{border-color:var(--mint);background:var(--mint-soft)}
+  .big-pair button.wrong{border-color:#F0A9A2;background:var(--danger-soft)}
+  .big-pair button:disabled{cursor:default}
+  .match-area{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:0 52px;margin-top:16px}
+  .match-col{display:flex;flex-direction:column;gap:10px;position:relative;z-index:1}
+  .match-item{
+    height:56px;border-radius:16px;background:#fff;border:2px solid transparent;
+    box-shadow:0 5px 14px rgba(52,44,30,.05);font-size:19px;font-weight:600;
+    display:flex;align-items:center;justify-content:center;position:relative;transition:.12s;
+    padding:0 8px;opacity:1;
+  }
+  .match-item[data-side="left"]{font-size:20px}
+  .match-item[data-side="left"]::after{content:'';position:absolute;right:-7px;top:50%;width:9px;height:9px;border-radius:50%;background:#E3D6BF;transform:translateY(-50%)}
+  .match-item[data-side="right"]::before{content:'';position:absolute;left:-7px;top:50%;width:9px;height:9px;border-radius:50%;background:#E3D6BF;transform:translateY(-50%)}
+  .match-item.picked{border-color:var(--sun);background:var(--sun-soft)}
+  .match-item.picked::after{background:var(--sun)}
+  .match-item.linked{background:#FFFBF1}
+  .match-item.linked::after,.match-item.linked::before{background:#D9B25F}
+  .match-item.right-ok{border-color:var(--mint);background:var(--mint-soft)}
+  .match-item.right-ok::after,.match-item.right-ok::before{background:var(--mint)}
+  .match-item.right-bad{border-color:#F0A9A2;background:var(--danger-soft)}
+  .match-item.right-bad::after,.match-item.right-bad::before{background:#E5544B}
+  .match-item:disabled{cursor:default}
+  .match-lines{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:visible}
+  .blank-wrap{position:relative;display:inline-block;vertical-align:-10px;margin:0 3px}
+  .fill-glue{display:inline-block;white-space:nowrap}
+  .blank-input{
+    width:80px;height:52px;border:2px solid #E6DAC6;border-radius:14px;background:#FFFDF7;
+    font:inherit;font-size:23px;font-weight:700;text-align:center;color:var(--ink);
+    padding:0 4px 4px;outline:none;display:block;
+  }
+  .blank-input:focus{border-color:var(--sun);background:#fff}
+  .blank-input.right{border-color:var(--mint);background:var(--mint-soft);color:#166D56}
+  .blank-input.wrong{border-color:#F0A9A2;background:var(--danger-soft);color:#9E352D}
+  .kb-mark{
+    position:absolute;right:7px;bottom:4px;font-size:9px;font-weight:800;letter-spacing:.4px;
+    color:#BFB198;pointer-events:none;
+  }
+  .blank-input:focus ~ .kb-mark{color:#C79A2E}
+  .blank-input.right ~ .kb-mark,.blank-input.wrong ~ .kb-mark{display:none}
+  .short-in{
+    width:100%;min-height:112px;background:#fff;border:2px solid var(--line);border-radius:20px;
+    padding:14px 16px;font:inherit;font-size:18px;line-height:1.55;outline:none;resize:vertical;
+    margin-top:14px;
+  }
+  .short-in:focus{border-color:var(--sun)}
+  .short-in:disabled{background:#FAF6EE;color:var(--sub)}
+  .actions{display:flex;gap:10px;margin-top:12px;align-items:center}
+  .btn{
+    border-radius:18px;padding:13px 18px;font-size:16px;font-weight:700;text-align:center;
+    transition:.14s;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn.primary{background:var(--ink);color:#fff;flex:1}
+  .btn.sun{background:var(--sun);color:#3A2A10;box-shadow:0 8px 18px rgba(255,185,50,.28)}
+  .btn.ghost{background:#fff;color:var(--sub);box-shadow:0 4px 12px rgba(52,44,30,.05)}
+  .btn.block{display:block;width:100%}
+  .skip{
+    display:block;margin:14px auto 0;font-size:12.5px;color:#A0937D;text-decoration:underline;
+    text-underline-offset:3px;
+  }
+  .hint-line{font-size:11.5px;color:var(--sub);text-align:center;margin-top:8px}
+
+  /* ---------------- 反馈 ---------------- */
+  .feedback{
+    margin-top:16px;border-radius:24px;padding:16px 16px 14px;position:relative;
+    animation:rise .28s ease both;
+  }
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .feedback.ok{background:var(--mint-soft);color:#166D56}
+  .feedback.bad{background:var(--danger-soft);color:#9E352D}
+  .feedback.wait{background:var(--sky-soft);color:#2C4E86}
+  .feedback.wait .face{animation:none}
+  .feedback .fb-top{display:flex;align-items:center;gap:10px}
+  .feedback .face{width:44px;height:44px;flex:none;animation:bob .9s ease-in-out infinite alternate}
+  @keyframes bob{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+  .feedback b.title{font-size:21px;display:block;line-height:1.2}
+  .feedback .sub{font-size:12px;opacity:.85;margin-top:2px}
+  .feedback .answer-line{
+    margin-top:12px;background:rgba(255,255,255,.72);border-radius:15px;padding:10px 12px;
+    font-size:14px;color:var(--ink);
+  }
+  .feedback .answer-line b{font-size:16px}
+  .feedback .explain{font-size:13px;margin-top:8px;line-height:1.65;color:#4C5A6B}
+  .feedback .listen{
+    display:inline-flex;align-items:center;gap:5px;margin-top:10px;font-size:12px;
+    background:rgba(255,255,255,.8);padding:6px 11px;border-radius:999px;color:#4C5A6B;
+  }
+  .auto-bar{height:4px;border-radius:99px;background:rgba(36,48,67,.10);margin-top:12px;overflow:hidden}
+  .auto-bar i{display:block;height:100%;width:100%;background:var(--mint);transform-origin:left;animation:shrink 1.9s linear forwards}
+  @keyframes shrink{to{transform:scaleX(0)}}
+
+  /* ---------------- 完成页 ---------------- */
+  .summary{text-align:center;padding:22px 6px}
+  .summary .trophy{width:112px;height:112px;margin:6px auto 8px;display:block}
+  .summary h2{font-size:24px}
+  .summary p{font-size:13.5px;color:var(--sub);margin-top:4px}
+  .summary .score{display:flex;justify-content:center;gap:26px;margin:22px 0 6px}
+  .summary .score b{font-size:28px;display:block;color:var(--mint)}
+  .summary .score .bad-num{color:#B98A4A}
+  .summary .score span{font-size:11.5px;color:var(--sub)}
+  .summary .stars-big{display:flex;justify-content:center;gap:6px;margin:10px 0 4px}
+  .summary .stars-big svg{width:30px;height:30px;color:#DCCFB8}
+  .summary .stars-big svg.on{color:var(--sun)}
+  .summary .stars-big svg.wait{color:var(--sky)}
+  .summary .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:18px 0 4px}
+  .summary .chips span{font-size:11.5px;padding:4px 10px;border-radius:999px;background:#fff;color:var(--sub)}
+  .summary .summary-actions{margin-top:20px;display:flex;flex-direction:column;gap:9px}
+
+  /* ---------------- 家长出题设置 ---------------- */
+  .setup h2{font-size:21px;margin:4px 0 2px}
+  .setup .lead{font-size:12px;color:var(--sub);margin-bottom:12px}
+  .setup-card{background:#fff;border-radius:22px;padding:16px 15px;box-shadow:0 6px 16px rgba(52,44,30,.05);margin-bottom:12px}
+  .setup-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:7px 0;border-bottom:1px dashed #F0E8DA}
+  .setup-row:last-child{border-bottom:0}
+  .setup-row b{font-size:12px;color:var(--sub);font-weight:500}
+  .switch{width:46px;height:26px;border-radius:99px;background:#E4DACA;position:relative;transition:.2s;flex:none}
+  .switch i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+  .switch.on{background:var(--mint)}
+  .switch.on i{left:23px}
+  .setup-label{font-size:12px;color:var(--sub);margin:14px 0 6px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chips .chip{
+    font-size:13px;padding:8px 13px;border-radius:999px;background:#F6F1E7;color:#7C6C52;border:1px solid transparent;
+  }
+  .chips .chip.on{background:var(--sun-soft);color:#8A6410;border-color:#F3D48C;font-weight:700}
+  .rich{background:var(--sky-soft);border-radius:16px;padding:11px 12px;margin-top:14px}
+  .rich b{font-size:12.5px;color:#3E6DB6}
+  .rich ul{margin:5px 0 0 16px;color:#4C6480;font-size:11.5px;line-height:1.7}
+  .fail-card{background:#FFFDF8;border:1px dashed #E0D4C2;border-radius:18px;padding:13px 14px}
+  .fail-card b{font-size:13px}
+  .fail-card p{font-size:11.5px;color:var(--sub);margin:3px 0 9px}
+  .fail-card button{font-size:12.5px;padding:8px 14px;border-radius:12px;background:var(--sun-soft);color:#8A6410;font-weight:700}
+
+  /* ---------------- 演示条与说明 ---------------- */
+  .demo-bar{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;max-width:392px}
+  .demo-bar button{
+    font-size:11.5px;padding:7px 11px;border-radius:999px;background:#fff;color:#6C5F49;
+    box-shadow:0 3px 9px rgba(52,44,30,.06);
+  }
+  .demo-bar button:hover{background:var(--sun-soft)}
+  .notes{width:360px;max-width:100%;background:#FFFDF8;border-radius:24px;padding:22px 22px 24px;box-shadow:var(--shadow)}
+  .notes h3{font-size:15px;margin-bottom:4px}
+  .notes .small{font-size:11.5px;color:var(--sub);margin-bottom:14px}
+  .notes .block{border-top:1px solid #F0E8DA;padding-top:12px;margin-top:12px}
+  .notes .block:first-of-type{border-top:0;margin-top:0;padding-top:0}
+  .notes h4{font-size:12.5px;margin-bottom:6px;color:#5F5545}
+  .notes ul{margin-left:16px;font-size:12px;color:#5C6673;line-height:1.75}
+  .notes .count{display:flex;gap:8px;margin:8px 0}
+  .notes .count div{flex:1;background:#F7F2E8;border-radius:12px;padding:8px 10px;text-align:center}
+  .notes .count b{display:block;font-size:18px;color:var(--ink)}
+  .notes .count span{font-size:10.5px;color:var(--sub)}
+  .notes .decide{background:var(--sun-soft);border-radius:14px;padding:10px 12px;font-size:11.5px;color:#6E5615}
+  .notes .decide b{display:block;margin-bottom:3px}
+
+  @media (max-width:860px){
+    .top{padding:14px 18px}
+    .top .hint{display:none}
+    .stage{padding:20px 12px 50px;gap:22px}
+    .phone{width:360px;height:760px}
+    .notes{width:min(392px,100%)}
+  }
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand"><span class="logo">AI</span><span>孩子练习 · 交互与语音原型</span></div>
+  <div class="hint">点选项就会出声 · 声音可关 · 这是静态原型，未改产品代码</div>
+</div>
+
+<main class="stage">
+  <section class="phone-wrap">
+    <div class="phone">
+      <div class="phone-body">
+        <header class="ph-head">
+          <button class="icon-btn" title="返回" onclick="renderSetup()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <div>
+            <h1 id="headTitle">数学练习</h1>
+            <p id="headSub">第 1 题 / 共 5 题</p>
+          </div>
+          <div class="right">
+            <button class="icon-btn" id="soundBtn" title="声音开关" onclick="toggleSound()">
+              <svg id="soundOn" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M18.5 5.5a9 9 0 010 13"/></svg>
+              <svg id="soundOff" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M17 9l4 6M21 9l-4 6"/></svg>
+            </button>
+          </div>
+        </header>
+        <div class="stars" id="stars"></div>
+        <div class="scroll" id="scroll"></div>
+      </div>
+    </div>
+    <div class="demo-bar">
+      <button onclick="demo('set','math')">数学组</button>
+      <button onclick="demo('set','chinese')">语文组</button>
+      <button onclick="demo('set','english')">英语组</button>
+      <button onclick="demo('first')">第 1 题</button>
+      <button onclick="demo('match')">连线题</button>
+      <button onclick="demo('summary')">做完</button>
+      <button onclick="demo('setup')">出题设置</button>
+    </div>
+  </section>
+
+  <aside class="notes">
+    <h3>这轮先看什么</h3>
+    <p class="small">孩子答题时，屏幕上只留题目、选项和一句鼓励；家长要看的设置收在背后。</p>
+
+    <div class="block">
+      <h4>审计结果（62 个场景）</h4>
+      <div class="count">
+        <div><b>5</b><span>真实缺陷</span></div>
+        <div><b>8</b><span>超限即整组失败</span></div>
+        <div><b>3</b><span>多选失败用例</span></div>
+      </div>
+      <ul>
+        <li>多选题答案用提示词推荐的「A｜C」时，整题被丢掉；即使出出来，判分也永远判错。</li>
+        <li>答案写成数字、标题超 60 字、解析超 240 字、模型多给 1 题，都会让整组 502。</li>
+        <li>模型只给 2 题也照样收下；5 题重复只留 1 题，没有补题或重试。</li>
+        <li>模型题型顺序和计划不一致时，好题会被按位置强行改型后丢掉。</li>
+      </ul>
+    </div>
+
+    <div class="block">
+      <h4>原型里加了什么</h4>
+      <ul>
+        <li>语文、英语各一组示例，数学组也补了算式连线；底部「数学组 / 语文组 / 英语组」直接切。</li>
+        <li>连线题：先点左边、再点右边就连上；点已连的会拆开。全部连对才能提交，答对画绿线，答错画红线。</li>
+        <li>六种题型都有例子：单选、填空、判断、多选、连线、简答。</li>
+        <li>填空题按空出输入框：「15 里面有 __ 个十和 __ 个一」就是两个独立输入框，逐空判分，数字和汉字都认。</li>
+        <li>输入框按答案换键盘：数字空弹数字键盘（角上标 123），文字空弹拼音键盘（角上标 abc）；数学和语文两种填空可对照。</li>
+        <li>简答走「等家长判一判」，不自动判错、不进错题本，颜色用安静的蓝。</li>
+        <li>答对：短促上扬音效 +「答对了，你真棒！」，1.9 秒后自动下一题（可关）。</li>
+        <li>答错：柔和下行音 +「啊哦～再想一想」，随后给出正确答案和一句讲解。</li>
+        <li>每道题都能点「听题」；支持声音总开关，状态记在本机。</li>
+        <li>星星进度、超大选项、答对自动前进；完成页只讲对了几题、得了几颗星。</li>
+        <li>家长出题页：题型可多选（至少留一种），新增「更丰富」和「没出好再试一次」。</li>
+      </ul>
+    </div>
+
+    <div class="block">
+      <div class="decide">
+        <b>需要你拍板</b>
+        1. 语音用浏览器免费语音（原型现在这样），还是用设置里的「朗读发音」模型？<br>
+        2. 答对自动下一题，默认开还是默认关？<br>
+        3. 多选要不要加入默认题型？简答仍默认不开。<br>
+        4. 答错后是否允许当场再试一次？原型先按「一次定结果」。
+      </div>
+    </div>
+  </aside>
+</main>
+
+<script>
+/* ---------------- 数据 ---------------- */
+const MATH_QUESTIONS = [
+  {
+    type: 'choice',
+    label: '单选题',
+    unit: '11~20 各数的认识',
+    q: '9 + 6 = ?',
+    hint: '想一想：先凑成 10 再加。',
+    options: ['14', '15', '16'],
+    answer: '15',
+    answerText: '15',
+    explain: '先凑十：9 + 1 = 10，再加剩下的 5，就是 15。',
+    speak: '9 加 6 等于几？',
+  },
+  {
+    type: 'fill',
+    label: '填空题',
+    unit: '11~20 各数的认识',
+    q: '15 里面有 __ 个十和 __ 个一。',
+    hint: '两个空都填上，数字或汉字都行。',
+    blanks: [['1', '一'], ['5', '五']],
+    answerText: '1 个十、5 个一',
+    explain: '十位是 1，个位是 5，所以是 1 个十和 5 个一。',
+    speak: '15 里面有几个十和几个一？',
+  },
+  {
+    type: 'match',
+    label: '连线题',
+    unit: '20 以内进位加法',
+    q: '把算式和得数连起来。',
+    hint: '先点左边的算式，再点右边的得数。',
+    left: ['9 + 6', '8 + 5', '7 + 7', '9 + 9'],
+    right: ['18', '13', '15', '14'],
+    pairs: { '9 + 6': '15', '8 + 5': '13', '7 + 7': '14', '9 + 9': '18' },
+    answerText: '9+6—15、8+5—13、7+7—14、9+9—18',
+    explain: '9 + 6 = 15，8 + 5 = 13，7 + 7 = 14，9 + 9 = 18。',
+    speak: '把算式和它的得数连起来。',
+  },
+  {
+    type: 'judge',
+    label: '判断题',
+    unit: '11~20 各数的认识',
+    q: '11 是两位数。',
+    hint: '有十位和个位，就是两位数。',
+    answer: true,
+    answerText: '对',
+    explain: '11 有十位和个位，所以它是两位数。',
+    speak: '11 是两位数，这句话对吗？',
+  },
+  {
+    type: 'multi',
+    label: '多选题',
+    unit: '11~20 各数的认识',
+    q: '下面哪些是偶数？',
+    hint: '可以选两个，选好了再提交。',
+    options: ['2', '3', '4'],
+    answer: ['2', '4'],
+    answerText: '2 和 4',
+    explain: '2 和 4 都能被 2 整除，3 不行。',
+    speak: '下面哪些是偶数？',
+  },
+  {
+    type: 'short',
+    label: '简答题',
+    unit: '11~20 各数的认识',
+    q: '说一说：15 里面的「1」表示什么？',
+    hint: '用自己的话说一句就行。',
+    answerText: '1 个十',
+    explain: '十位上的 1 表示 1 个十，个位上的 5 表示 5 个一。',
+    speak: '说一说，15 里面的 1 表示什么？',
+  },
+];
+const CHINESE_QUESTIONS = [
+  {
+    type: 'choice',
+    label: '单选题',
+    unit: '识字 · 加一笔',
+    q: '「木」字加一笔，可以变成哪个字？',
+    hint: '想一想：在「木」的下面加一横。',
+    options: ['本', '末', '林'],
+    answer: '本',
+    answerText: '本',
+    explain: '「木」下面加一横就是「本」；加在上面是「末」，「林」是两个木。',
+    speak: '木字加一笔，可以变成哪个字？',
+  },
+  {
+    type: 'fill',
+    label: '填空题',
+    unit: '识字 · 反义词',
+    q: '「上」的反义词是 __。',
+    hint: '想一想：上和下是一对。',
+    blanks: [['下']],
+    answerText: '下',
+    explain: '上和下是一对反义词。',
+    speak: '上字的反义词是什么？',
+  },
+  {
+    type: 'match',
+    label: '连线题',
+    unit: '识字 · 字音',
+    q: '把汉字和拼音连起来。',
+    hint: '先点左边的字，再点右边的拼音。',
+    left: ['山', '水', '火', '木'],
+    right: ['huǒ', 'mù', 'shān', 'shuǐ'],
+    pairs: { 山: 'shān', 水: 'shuǐ', 火: 'huǒ', 木: 'mù' },
+    answerText: '山—shān、水—shuǐ、火—huǒ、木—mù',
+    explain: '「山」读 shān，「水」读 shuǐ，「火」读 huǒ，「木」读 mù。',
+    speak: '把汉字和它的拼音连起来。',
+  },
+  {
+    type: 'judge',
+    label: '判断题',
+    unit: '识字 · 结构',
+    q: '「妈」是左右结构的字。',
+    hint: '左边是「女」，右边是「马」。',
+    answer: true,
+    answerText: '对',
+    explain: '「妈」左边是「女」，右边是「马」，两边并排，是左右结构。',
+    speak: '妈是左右结构的字，这句话对吗？',
+  },
+  {
+    type: 'multi',
+    label: '多选题',
+    unit: '识字 · 结构',
+    q: '下面哪些字是上下结构？',
+    hint: '可以选两个以上，选好了再提交。',
+    options: ['早', '花', '明', '星'],
+    answer: ['早', '花', '星'],
+    answerText: '早、花、星',
+    explain: '早、花、星都是上下结构，「明」是左右结构。',
+    speak: '下面哪些字是上下结构？',
+  },
+  {
+    type: 'short',
+    label: '简答题',
+    unit: '识字 · 结构',
+    q: '说一说：「明」为什么是左右结构？',
+    hint: '看看它由哪两个字组成。',
+    answerText: '左边是日，右边是月',
+    explain: '「明」左边是「日」，右边是「月」，两边并排，所以是左右结构。',
+    speak: '说一说，明字为什么是左右结构？',
+  },
+];
+const ENGLISH_QUESTIONS = [
+  {
+    type: 'choice',
+    label: '单选题',
+    unit: 'Unit 3 · Animals',
+    q: '下面哪个单词是水果？',
+    hint: '苹果的英语是什么？',
+    options: ['apple', 'dog', 'book'],
+    answer: 'apple',
+    answerText: 'apple',
+    explain: 'apple 是苹果，dog 是狗，book 是书。',
+    speak: 'Which one is a fruit?',
+  },
+  {
+    type: 'fill',
+    label: '填空题',
+    unit: 'Unit 3 · Fruits',
+    q: '「苹果」的英语单词是 __。',
+    hint: '大小写都可以。',
+    blanks: [['apple']],
+    answerText: 'apple',
+    explain: 'apple 就是苹果。',
+    speak: '苹果用英语怎么说？',
+  },
+  {
+    type: 'match',
+    label: '连线题',
+    unit: 'Unit 3 · Animals',
+    q: '把单词和中文连起来。',
+    hint: '先点左边的单词，再点右边的中文。',
+    left: ['apple', 'cat', 'dog', 'book'],
+    right: ['狗', '书', '苹果', '猫'],
+    pairs: { apple: '苹果', cat: '猫', dog: '狗', book: '书' },
+    answerText: 'apple—苹果、cat—猫、dog—狗、book—书',
+    explain: 'apple 苹果，cat 猫，dog 狗，book 书。',
+    speak: 'Match the words with their Chinese meanings.',
+  },
+  {
+    type: 'judge',
+    label: '判断题',
+    unit: 'Unit 3 · Animals',
+    q: '「dog」是「狗」的意思。',
+    hint: '想一想小猫和小狗怎么说。',
+    answer: true,
+    answerText: '对',
+    explain: 'dog 就是狗，cat 是猫。',
+    speak: 'dog 是狗的意思，这句话对吗？',
+  },
+  {
+    type: 'multi',
+    label: '多选题',
+    unit: 'Unit 3 · Animals',
+    q: '下面哪些单词是小动物？',
+    hint: '可以选两个，选好了再提交。',
+    options: ['cat', 'red', 'dog', 'book'],
+    answer: ['cat', 'dog'],
+    answerText: 'cat、dog',
+    explain: 'cat 是猫，dog 是狗；red 是红色，book 是书。',
+    speak: 'Which words are animals?',
+  },
+  {
+    type: 'short',
+    label: '简答题',
+    unit: 'Unit 1 · Greetings',
+    q: '见到新朋友，用英语打个招呼，你会说什么？',
+    hint: '说一句就行。',
+    answerText: 'Hello! / Hi!',
+    explain: 'Hello 或 Hi 都可以，再加上自己的名字更礼貌。',
+    speak: '见到新朋友，用英语打个招呼，你会说什么？',
+  },
+];
+const SETS = {
+  math: {
+    name: '数学',
+    title: '数学练习',
+    range: '当前在学 · 11~20 各数的认识',
+    chips: ['20 以内进位加法', '数的组成', '数的认识'],
+    questions: MATH_QUESTIONS,
+  },
+  chinese: {
+    name: '语文',
+    title: '语文练习',
+    range: '当前在学 · 识字（一）',
+    chips: ['加一笔', '反义词', '字音', '上下结构', '左右结构'],
+    questions: CHINESE_QUESTIONS,
+  },
+  english: {
+    name: '英语',
+    title: '英语练习',
+    range: '当前在学 · Unit 3 Animals',
+    chips: ['Animals', 'Fruits', 'Greetings'],
+    questions: ENGLISH_QUESTIONS,
+  },
+};
+const SUBJECT_KEYS = ['math', 'chinese', 'english'];
+let QUESTIONS = SETS.math.questions;
+let TOTAL = QUESTIONS.length;
+
+const PRAISE = ['答对了，你真棒！', '答对了，太厉害了！', '答对了，就是这样！', '答对了，星星又亮了一颗！'];
+const TYPE_CHIPS = [
+  ['choice', '单选'],
+  ['fill', '填空'],
+  ['judge', '判断'],
+  ['multi', '多选'],
+  ['match', '连线'],
+  ['short', '简答'],
+];
+const state = {
+  subject: 'math',
+  index: 0,
+  statuses: Array(TOTAL).fill(''), // '' | 'right' | 'wrong' | 'pending'
+  selected: [],
+  pairs: {},
+  pairPick: null,
+  setup: false,
+  summary: false,
+  autoNext: localStorage.getItem('kd.practice.autoNext') !== 'off',
+  sound: localStorage.getItem('kd.practice.sound') !== 'off',
+  types: ['choice', 'fill', 'judge', 'multi', 'match'],
+  timer: null,
+};
+const $ = (id) => document.getElementById(id);
+const scroll = $('scroll');
+
+/* ---------------- 声音 ---------------- */
+let audioCtx = null;
+function ac() {
+  if (!audioCtx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    audioCtx = new Ctx();
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+function tone(freq, when, dur, type = 'sine', gain = 0.055) {
+  const ctx = ac();
+  if (!ctx) return;
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, ctx.currentTime + when);
+  g.gain.exponentialRampToValueAtTime(gain, ctx.currentTime + when + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + when + dur);
+  osc.connect(g);
+  g.connect(ctx.destination);
+  osc.start(ctx.currentTime + when);
+  osc.stop(ctx.currentTime + when + dur + 0.02);
+}
+function chime(mode) {
+  if (!state.sound) return;
+  if (mode === 'good') {
+    tone(523.25, 0, 0.16);
+    tone(659.25, 0.12, 0.18);
+    tone(783.99, 0.25, 0.26);
+  } else if (mode === 'bad') {
+    tone(392, 0, 0.18, 'triangle', 0.04);
+    tone(311, 0.14, 0.24, 'triangle', 0.038);
+  } else {
+    tone(587.33, 0, 0.16, 'sine', 0.045);
+    tone(523.25, 0.15, 0.2, 'sine', 0.04);
+  }
+}
+function speak(text, opts = {}) {
+  if (!state.sound || !('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'zh-CN';
+  utter.rate = opts.rate || 1.02;
+  utter.pitch = opts.pitch || 1.08;
+  const voices = window.speechSynthesis.getVoices();
+  const chinese = voices.find((v) => /zh[-_]CN|Chinese|Mandarin/i.test(v.lang + ' ' + v.name));
+  if (chinese) utter.voice = chinese;
+  window.speechSynthesis.speak(utter);
+}
+function readQuestion() {
+  const q = QUESTIONS[state.index];
+  if (!q) return;
+  speak(q.speak || q.q, { rate: 0.95 });
+}
+function toggleSound() {
+  state.sound = !state.sound;
+  localStorage.setItem('kd.practice.sound', state.sound ? 'on' : 'off');
+  if (!state.sound && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+  syncSound();
+  if (state.sound) chime('good');
+}
+function syncSound() {
+  $('soundOn').style.display = state.sound ? '' : 'none';
+  $('soundOff').style.display = state.sound ? 'none' : '';
+  $('soundBtn').classList.toggle('off', !state.sound);
+}
+
+/* ---------------- 渲染 ---------------- */
+const STAR = '<svg class="star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9L12 2.6z"/></svg>';
+function renderStars() {
+  $('stars').innerHTML = state.statuses
+    .map((status, i) => {
+      const cls = status === 'right' ? 'on' : status === 'pending' ? 'wait' : '';
+      const now = i === state.index && !state.summary ? ' now' : '';
+      return STAR.replace('class="star"', `class="star ${cls}${now}"`);
+    })
+    .join('');
+}
+function setHead(title, sub) {
+  $('headTitle').textContent = title;
+  $('headSub').textContent = sub;
+}
+function clearTimer() {
+  if (state.timer) {
+    clearTimeout(state.timer);
+    state.timer = null;
+  }
+}
+function mascot(good) {
+  return good
+    ? `<svg class="face" viewBox="0 0 64 64" fill="none">
+        <circle cx="32" cy="32" r="27" fill="#FFE9A8"/>
+        <circle cx="23" cy="27" r="3.2" fill="#6B4B12"/>
+        <circle cx="41" cy="27" r="3.2" fill="#6B4B12"/>
+        <path d="M20 37c3.5 6 20.5 6 24 0" stroke="#6B4B12" stroke-width="3.2" stroke-linecap="round"/>
+        <circle cx="14" cy="37" r="4" fill="#FFB6A3" opacity=".65"/>
+        <circle cx="50" cy="37" r="4" fill="#FFB6A3" opacity=".65"/>
+      </svg>`
+    : `<svg class="face" viewBox="0 0 64 64" fill="none">
+        <circle cx="32" cy="32" r="27" fill="#FFD9D3"/>
+        <circle cx="23" cy="28" r="3.2" fill="#7A3B33"/>
+        <circle cx="41" cy="28" r="3.2" fill="#7A3B33"/>
+        <path d="M22 41c3-3.5 17-3.5 20 0" stroke="#7A3B33" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M18 16l3-3M46 16l-3-3" stroke="#C98A82" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="14" cy="38" r="4" fill="#FFB6A3" opacity=".55"/>
+        <circle cx="50" cy="38" r="4" fill="#FFB6A3" opacity=".55"/>
+      </svg>`;
+}
+
+function renderQuestion() {
+  clearTimer();
+  state.summary = false;
+  state.setup = false;
+  const q = QUESTIONS[state.index];
+  const answered = state.statuses[state.index];
+  syncSound();
+  renderStars();
+  $('stars').style.display = 'flex';
+  setHead(SETS[state.subject].title, `第 ${state.index + 1} 题 / 共 ${TOTAL} 题 · ${q.label}`);
+  const body = [];
+  body.push(`<div class="q-meta">
+    <span class="q-type">${q.label}</span>
+    <span class="q-unit">${q.unit}</span>
+    <button class="q-read" onclick="readQuestion()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7"/></svg>
+      听题
+    </button>
+  </div>`);
+  if (q.type === 'fill') {
+    const parts = q.q.split('__');
+    const numericBlank = (i) => q.blanks[i].some((alt) => /^\d+$/.test(norm(alt)));
+    const blank = (i) => {
+      let cls = 'blank-input';
+      if (answered) {
+        const value = state.selected[i] || '';
+        cls += q.blanks[i].some((alt) => norm(alt) === norm(value)) ? ' right' : ' wrong';
+      }
+      const mode = numericBlank(i) ? 'numeric' : 'text';
+      const pattern = numericBlank(i) ? ' pattern="[0-9]*"' : '';
+      const valueAttr = answered ? ` disabled value="${escapeAttr(state.selected[i] || '')}"` : '';
+      const mark = answered ? '' : `<span class="kb-mark">${numericBlank(i) ? '123' : 'abc'}</span>`;
+      return `<span class="blank-wrap"><input class="${cls}" id="blank${i}" type="text" inputmode="${mode}"${pattern} autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" ${valueAttr} />${mark}</span>`;
+    };
+    let card;
+    if (parts.length === 2) {
+      card = `${parts[0]}<span class="fill-glue">${blank(0)}${parts[1].trimStart()}</span>`;
+    } else {
+      const lead = parts[0].trim();
+      const mid = (parts[1] || '').trim();
+      const tail = (parts[2] || '').trim();
+      const unit = mid.replace(/[和及与]$/, '').trim();
+      const link = mid !== unit ? mid.slice(unit.length).trim() + ' ' : '';
+      card = `${lead} ${blank(0)} ${unit}<br>${link}${blank(1)} ${tail}`;
+    }
+    body.push(`<div class="q-card">${card}<span class="q-hint">${q.hint}</span></div>`);
+    if (!answered) {
+      body.push('<div class="actions"><button class="btn primary block" onclick="submitFill()">写好了</button></div>');
+    }
+  } else {
+  body.push(`<div class="q-card">${q.q}<span class="q-hint">${q.hint}</span></div>`);
+
+  if (q.type === 'choice') {
+    body.push('<div class="answer-area">');
+    q.options.forEach((option, i) => {
+      let cls = 'opt';
+      if (answered) {
+        if (option === q.answer) cls += ' right';
+        else if (state.selected[0] === option) cls += ' wrong';
+        else cls += ' dim';
+      }
+      body.push(`<button class="${cls}" ${answered ? 'disabled' : ''} onclick="pickChoice('${option}')">
+        <span class="letter">${'ABC'[i]}</span><span>${option}</span>
+      </button>`);
+    });
+    body.push('</div>');
+  } else if (q.type === 'multi') {
+    body.push('<div class="answer-area">');
+    q.options.forEach((option) => {
+      let cls = 'opt';
+      const picked = state.selected.includes(option);
+      if (answered) {
+        if (q.answer.includes(option)) cls += ' right';
+        else if (picked) cls += ' wrong';
+        else cls += ' dim';
+      } else if (picked) {
+        cls += ' picked';
+      }
+      body.push(`<button class="${cls}" ${answered ? 'disabled' : ''} onclick="toggleMulti('${option}')">
+        <span class="box${picked ? ' on' : ''}">${picked ? '✓' : ''}</span><span>${option}</span>
+      </button>`);
+    });
+    if (!answered) {
+      body.push(`<div class="actions"><button class="btn primary block" ${state.selected.length < 2 ? 'disabled' : ''} onclick="submitMulti()">
+        ${state.selected.length < 2 ? '至少选两个' : `选好了（${state.selected.length} 个）`}
+      </button></div>`);
+    }
+    body.push('</div>');
+  } else if (q.type === 'judge') {
+    const yesCls = answered ? (q.answer === true ? 'right' : 'wrong') : '';
+    const noCls = answered ? (q.answer === false ? 'right' : 'wrong') : '';
+    body.push(`<div class="big-pair">
+      <button class="yes ${yesCls}" ${answered ? 'disabled' : ''} onclick="answerJudge(true)">
+        <span class="mark">✓</span><span>对</span>
+      </button>
+      <button class="no ${noCls}" ${answered ? 'disabled' : ''} onclick="answerJudge(false)">
+        <span class="mark">✕</span><span>错</span>
+      </button>
+    </div>`);
+  } else if (q.type === 'match') {
+    const ownerOf = (rightKey) => Object.keys(state.pairs).find((leftKey) => state.pairs[leftKey] === rightKey);
+    body.push(`<div class="match-area" id="matchArea">
+      <div class="match-col">
+        ${q.left.map((key) => {
+          let cls = 'match-item';
+          if (state.pairPick === key) cls += ' picked';
+          else if (state.pairs[key]) cls += ' linked';
+          if (answered) cls += state.pairs[key] === q.pairs[key] ? ' right-ok' : ' right-bad';
+          return `<button class="${cls}" data-side="left" data-key="${escapeAttr(key)}" ${answered ? 'disabled' : ''} onclick="pickMatch('left','${escapeQuote(key)}')">${key}</button>`;
+        }).join('')}
+      </div>
+      <svg class="match-lines" id="matchLines"></svg>
+      <div class="match-col">
+        ${q.right.map((key) => {
+          let cls = 'match-item';
+          const owner = ownerOf(key);
+          if (owner) cls += ' linked';
+          if (answered) cls += owner && q.pairs[owner] === key ? ' right-ok' : ' right-bad';
+          return `<button class="${cls}" data-side="right" data-key="${escapeAttr(key)}" ${answered ? 'disabled' : ''} onclick="pickMatch('right','${escapeQuote(key)}')">${key}</button>`;
+        }).join('')}
+      </div>
+    </div>`);
+    if (!answered) {
+      const done = q.left.filter((key) => state.pairs[key]).length;
+      const all = done === q.left.length;
+      body.push(`<div class="actions"><button class="btn primary block" ${all ? '' : 'disabled'} onclick="submitMatch()">${all ? '连好了' : `还剩 ${q.left.length - done} 个没连`}</button></div>`);
+      body.push('<p class="hint-line">连错了再点一下就能拆开重连。</p>');
+    }
+  } else if (q.type === 'short') {
+    if (!answered) {
+      body.push(`<textarea class="short-in" id="shortInput" placeholder="在这里写一句话…"></textarea>`);
+      body.push('<div class="actions"><button class="btn primary block" onclick="submitShort()">交给家长看看</button></div>');
+      body.push('<p class="hint-line">简答题不自动判分，家长看完再算。</p>');
+    }
+  }
+  }
+
+  if (!answered) body.push(`<button class="skip" onclick="skipQuestion()">先跳过，等会儿再来</button>`);
+  if (answered) body.push(feedbackHtml(answered));
+  scroll.innerHTML = body.join('');
+  scroll.scrollTop = 0;
+  if (q.type === 'match') requestAnimationFrame(drawMatchLines);
+}
+
+function displayAnswer(q) {
+  return q.answerText || (q.answer === true ? '对' : q.answer === false ? '错' : q.answer);
+}
+function feedbackHtml(status) {
+  const q = QUESTIONS[state.index];
+  const isLast = state.index === TOTAL - 1;
+  if (status === 'pending') {
+    return `<div class="feedback wait">
+      <div class="fb-top">
+        ${mascot(true)}
+        <div><b class="title">等家长判一判</b><div class="sub">简答题不自动判对错，也不会进错题本</div></div>
+      </div>
+      <div class="answer-line">你的答案：<b>${escapeHtml(state.selected[0] || '')}</b></div>
+      <div class="explain">参考思路：${q.explain}</div>
+      <div class="actions"><button class="btn primary block" onclick="nextQuestion()">${isLast ? '看看结果' : '下一题'}</button></div>
+    </div>`;
+  }
+  const good = status === 'right';
+  if (good) {
+    return `<div class="feedback ok">
+      <div class="fb-top">
+        ${mascot(true)}
+        <div><b class="title">答对了！</b><div class="sub">${state.statuses.filter((s) => s === 'right').length} 颗星星亮起来了</div></div>
+      </div>
+      <div class="explain">${q.explain}</div>
+      <button class="listen" onclick="speak('${escapeQuote(q.explain)}')">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7"/></svg>
+        再听一遍讲解
+      </button>
+      <div class="actions"><button class="btn primary block" onclick="nextQuestion()">${isLast ? '看看结果' : '下一题'}</button></div>
+      ${state.autoNext && !isLast ? '<div class="auto-bar"><i></i></div><p class="hint-line">马上自动到下一题，也可以直接点</p>' : ''}
+    </div>`;
+  }
+  return `<div class="feedback bad">
+    <div class="fb-top">
+      ${mascot(false)}
+      <div><b class="title">啊哦～</b><div class="sub">差一点点，再看看答案</div></div>
+    </div>
+    <div class="answer-line">正确答案是 <b>${displayAnswer(q)}</b></div>
+    <div class="explain">${q.explain}</div>
+    <button class="listen" onclick="speak('${escapeQuote('正确答案是 ' + displayAnswer(q) + '。' + q.explain)}')">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7"/></svg>
+      听老师讲一遍
+    </button>
+    <div class="actions"><button class="btn primary block" onclick="nextQuestion()">${isLast ? '看看结果' : '我明白了，下一题'}</button></div>
+  </div>`;
+}
+
+/* ---------------- 作答 ---------------- */
+function escapeQuote(text) {
+  return String(text).replace(/'/g, '\\\'');
+}
+function escapeHtml(text) {
+  return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function escapeAttr(text) {
+  return escapeHtml(text).replace(/"/g, '&quot;');
+}
+function norm(value) {
+  return String(value || '')
+    .trim()
+    .replace(/\s+/g, '')
+    .replace(/[０-９]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
+    .toLowerCase();
+}
+function pickChoice(option) {
+  if (state.statuses[state.index]) return;
+  state.selected = [option];
+  const q = QUESTIONS[state.index];
+  const good = option === q.answer;
+  finishAnswer(good);
+}
+function toggleMulti(option) {
+  if (state.statuses[state.index]) return;
+  state.selected = state.selected.includes(option)
+    ? state.selected.filter((item) => item !== option)
+    : [...state.selected, option];
+  renderQuestion();
+}
+function submitMulti() {
+  if (state.statuses[state.index] || state.selected.length < 2) return;
+  const q = QUESTIONS[state.index];
+  const good = q.answer.length === state.selected.length && q.answer.every((item) => state.selected.includes(item));
+  finishAnswer(good);
+}
+function answerJudge(value) {
+  if (state.statuses[state.index]) return;
+  const q = QUESTIONS[state.index];
+  state.selected = [value ? '对' : '错'];
+  finishAnswer(value === q.answer);
+}
+function pickMatch(side, key) {
+  if (state.statuses[state.index]) return;
+  if (side === 'left') {
+    if (state.pairs[key]) {
+      delete state.pairs[key];
+      state.pairPick = null;
+      renderQuestion();
+      return;
+    }
+    state.pairPick = state.pairPick === key ? null : key;
+    renderQuestion();
+    return;
+  }
+  const owner = Object.keys(state.pairs).find((leftKey) => state.pairs[leftKey] === key);
+  if (owner) {
+    delete state.pairs[owner];
+    state.pairPick = null;
+    renderQuestion();
+    return;
+  }
+  if (!state.pairPick) return;
+  state.pairs[state.pairPick] = key;
+  state.pairPick = null;
+  renderQuestion();
+}
+function submitMatch() {
+  if (state.statuses[state.index]) return;
+  const q = QUESTIONS[state.index];
+  if (!q.left.every((key) => state.pairs[key])) return;
+  const good = q.left.every((key) => state.pairs[key] === q.pairs[key]);
+  finishAnswer(good);
+}
+function drawMatchLines() {
+  const area = $('matchArea');
+  const svg = $('matchLines');
+  if (!area || !svg) return;
+  const q = QUESTIONS[state.index];
+  if (!q || q.type !== 'match') return;
+  const box = area.getBoundingClientRect();
+  const answered = state.statuses[state.index];
+  const paths = Object.keys(state.pairs).map((leftKey) => {
+    const rightKey = state.pairs[leftKey];
+    const leftEl = area.querySelector(`.match-item[data-side="left"][data-key="${leftKey}"]`);
+    const rightEl = area.querySelector(`.match-item[data-side="right"][data-key="${rightKey}"]`);
+    if (!leftEl || !rightEl) return '';
+    const lr = leftEl.getBoundingClientRect();
+    const rr = rightEl.getBoundingClientRect();
+    const x1 = lr.right - box.left;
+    const y1 = lr.top + lr.height / 2 - box.top;
+    const x2 = rr.left - box.left;
+    const y2 = rr.top + rr.height / 2 - box.top;
+    const good = !answered || q.pairs[leftKey] === rightKey;
+    const color = answered ? (good ? '#4FC3A1' : '#E5544B') : '#D9B25F';
+    const mid = (x1 + x2) / 2;
+    return `<path d="M${x1} ${y1} C ${mid} ${y1}, ${mid} ${y2}, ${x2} ${y2}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round"/>`;
+  });
+  svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
+  svg.innerHTML = paths.join('');
+}
+function submitFill() {
+  if (state.statuses[state.index]) return;
+  const q = QUESTIONS[state.index];
+  const values = q.blanks.map((_, i) => norm($('blank' + i).value));
+  const missing = values.findIndex((value) => !value);
+  if (missing >= 0) {
+    const input = $('blank' + missing);
+    input.style.borderColor = 'var(--danger)';
+    input.focus();
+    return;
+  }
+  state.selected = values;
+  const good = q.blanks.every((alts, i) => alts.some((alt) => norm(alt) === values[i]));
+  finishAnswer(good);
+}
+function submitShort() {
+  if (state.statuses[state.index]) return;
+  const input = $('shortInput');
+  const value = (input.value || '').trim();
+  if (!value) {
+    input.style.borderColor = 'var(--danger)';
+    input.focus();
+    return;
+  }
+  state.selected = [value];
+  state.statuses[state.index] = 'pending';
+  renderQuestion();
+  chime('wait');
+  speak('好，交给家长看看。', { rate: 1.02, pitch: 1.04 });
+}
+function finishAnswer(good) {
+  const q = QUESTIONS[state.index];
+  state.statuses[state.index] = good ? 'right' : 'wrong';
+  renderQuestion();
+  if (good) {
+    chime('good');
+    speak(PRAISE[state.index % PRAISE.length], { rate: 1.05, pitch: 1.15 });
+    if (state.autoNext && state.index < TOTAL - 1) {
+      state.timer = setTimeout(() => {
+        state.timer = null;
+        nextQuestion();
+      }, 1900);
+    }
+  } else {
+    chime('bad');
+    speak('啊哦～再想一想。正确答案是 ' + displayAnswer(q), { rate: 0.96, pitch: 0.98 });
+  }
+}
+function nextQuestion() {
+  clearTimer();
+  if (state.index >= TOTAL - 1) {
+    renderSummary();
+    return;
+  }
+  state.index += 1;
+  state.selected = [];
+  state.pairs = {};
+  state.pairPick = null;
+  renderQuestion();
+}
+function skipQuestion() {
+  clearTimer();
+  state.statuses[state.index] = 'wrong';
+  state.selected = [];
+  state.pairs = {};
+  state.pairPick = null;
+  if (state.index >= TOTAL - 1) renderSummary();
+  else {
+    state.index += 1;
+    renderQuestion();
+  }
+}
+
+/* ---------------- 完成页 ---------------- */
+function renderSummary() {
+  clearTimer();
+  state.summary = true;
+  state.setup = false;
+  const right = state.statuses.filter((s) => s === 'right').length;
+  const pending = state.statuses.filter((s) => s === 'pending').length;
+  const wrong = TOTAL - right - pending;
+  renderStars();
+  $('stars').style.display = 'none';
+  setHead('这一组做完了', `共 ${TOTAL} 题 · 答对 ${right} 题${pending ? ` · 待判 ${pending} 题` : ''}`);
+  const starSvg = (i) => {
+    const status = state.statuses[i];
+    const cls = status === 'right' ? 'on' : status === 'pending' ? 'wait' : '';
+    return `<svg viewBox="0 0 24 24" fill="currentColor" class="${cls}"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9L12 2.6z"/></svg>`;
+  };
+  scroll.innerHTML = `<div class="summary">
+    <svg class="trophy" viewBox="0 0 120 120" fill="none">
+      <circle cx="60" cy="60" r="52" fill="#FFF3D6"/>
+      <path d="M39 32h42v14a21 21 0 01-42 0V32z" fill="#FFC94A"/>
+      <path d="M39 38H29a10 10 0 0010 12M81 38h10a10 10 0 01-10 12" stroke="#E5A72E" stroke-width="5" stroke-linecap="round"/>
+      <path d="M60 68v12" stroke="#E5A72E" stroke-width="5" stroke-linecap="round"/>
+      <rect x="45" y="84" width="30" height="8" rx="4" fill="#E5A72E"/>
+      <path d="M51 42l6 6 12-13" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <h2>${right === TOTAL ? '全对，太厉害啦！' : right >= 3 ? '做完啦，真棒！' : '做完啦，下次再来！'}</h2>
+    <p>${right === TOTAL ? '这一组的知识点已经很稳了。' : pending ? `答错的题已经回到错题本，还有 ${pending} 道简答等家长看看。` : '答错的题已经回到错题本，过两天再练一次。'}</p>
+    <div class="stars-big">${Array.from({ length: TOTAL }, (_, i) => starSvg(i)).join('')}</div>
+    <div class="score">
+      <div><b>${right}</b><span>答对</span></div>
+      <div><b class="bad-num">${wrong}</b><span>答错 / 跳过</span></div>
+      ${pending ? `<div><b style="color:#3E6DB6">${pending}</b><span>待家长判</span></div>` : ''}
+      <div><b>${right}</b><span>星星</span></div>
+    </div>
+    <div class="chips">${SETS[state.subject].chips.map((chip) => `<span>${chip}</span>`).join('')}</div>
+    <div class="summary-actions">
+      <button class="btn sun block" onclick="restart()">再练一组</button>
+      <button class="btn ghost block" onclick="renderSetup()">改出题设置</button>
+    </div>
+  </div>`;
+  scroll.scrollTop = 0;
+  speak(
+    right === TOTAL
+      ? '全对，太厉害啦！'
+      : '做完啦，你答对了 ' + right + ' 题，真棒！' + (pending ? '还有简答题等家长看看。' : ''),
+    { rate: 1.02, pitch: 1.12 },
+  );
+}
+function restart() {
+  state.index = 0;
+  state.statuses = Array(TOTAL).fill('');
+  state.selected = [];
+  state.pairs = {};
+  state.pairPick = null;
+  state.summary = false;
+  renderQuestion();
+}
+
+/* ---------------- 家长出题页 ---------------- */
+function renderSetup() {
+  clearTimer();
+  state.summary = false;
+  state.setup = true;
+  syncSound();
+  renderStars();
+  $('stars').style.display = 'none';
+  setHead('出题设置', '家长用 · 改完直接开始');
+  scroll.innerHTML = `<div class="setup">
+    <h2>今天练什么</h2>
+    <p class="lead">只改这一组，历史和掌握度不受影响。</p>
+    <div class="setup-card">
+      <div class="setup-row"><b>孩子</b><span>小明 · 一年级</span></div>
+      <div class="setup-label">学科 · 三科各有一组示例</div>
+      <div class="chips" id="subjectChips">
+        ${SUBJECT_KEYS.map((key) => `<button class="chip ${state.subject === key ? 'on' : ''}" onclick="chooseSubject('${key}')">${SETS[key].name}</button>`).join('')}
+      </div>
+      <div class="setup-row" style="margin-top:10px"><b>范围</b><span>${SETS[state.subject].range}</span></div>
+      <div class="setup-row"><b>答对自动下一题</b><button class="switch ${state.autoNext ? 'on' : ''}" onclick="toggleAutoNext()"><i></i></button></div>
+      <div class="setup-label">题量</div>
+      <div class="chips" id="countChips">
+        <button class="chip on">5 题 · 约 8 分钟</button>
+        <button class="chip">8 题 · 约 13 分钟</button>
+        <button class="chip">12 题 · 约 20 分钟</button>
+      </div>
+      <div class="setup-label">题型 · 可多选（至少留一种）</div>
+      <div class="chips" id="typeChips">
+        ${TYPE_CHIPS.map(([key, label]) => `<button class="chip ${state.types.includes(key) ? 'on' : ''}" onclick="toggleType('${key}')">${label}</button>`).join('')}
+      </div>
+      <div class="rich">
+        <b>这一版会更丰富</b>
+        <ul>
+          <li>一套至少覆盖 3 个知识点、2 种问法</li>
+          <li>避开最近 20 题，不炒冷饭</li>
+          <li>题不够自动补，格式不对自动修</li>
+        </ul>
+      </div>
+    </div>
+    <button class="btn sun block" onclick="restart()">开始练习</button>
+    <div style="height:12px"></div>
+    <div class="fail-card">
+      <b>出题没成功时</b>
+      <p>不再显示一段技术错误。保留刚才的设置，点一下再试。</p>
+      <button onclick="fakeRetry()">再试一次</button>
+    </div>
+  </div>`;
+  scroll.scrollTop = 0;
+}
+function fakeRetry() {
+  const card = document.querySelector('.fail-card');
+  if (!card) return;
+  card.innerHTML = '<b>已经在重新出题…</b><p>这次会先补够题，再检查答案格式。</p>';
+  speak('好，再试一次。', { rate: 1 });
+  setTimeout(() => restart(), 900);
+}
+function toggleAutoNext() {
+  state.autoNext = !state.autoNext;
+  localStorage.setItem('kd.practice.autoNext', state.autoNext ? 'on' : 'off');
+  renderSetup();
+}
+function toggleType(key) {
+  if (state.types.includes(key)) {
+    if (state.types.length === 1) {
+      speak('至少留一种题型。', { rate: 1 });
+      return;
+    }
+    state.types = state.types.filter((item) => item !== key);
+  } else {
+    state.types = [...state.types, key];
+  }
+  renderSetup();
+}
+function chooseSubject(key) {
+  state.subject = key;
+  QUESTIONS = SETS[key].questions;
+  TOTAL = QUESTIONS.length;
+  state.index = 0;
+  state.statuses = Array(TOTAL).fill('');
+  state.selected = [];
+  state.pairs = {};
+  state.pairPick = null;
+  renderSetup();
+}
+
+/* ---------------- 演示控制 ---------------- */
+function resetTo(index) {
+  clearTimer();
+  state.index = index;
+  state.statuses = Array(TOTAL).fill('');
+  state.selected = [];
+  state.pairs = {};
+  state.pairPick = null;
+  state.summary = false;
+  state.setup = false;
+  renderQuestion();
+}
+function loadSet(key) {
+  state.subject = key;
+  QUESTIONS = SETS[key].questions;
+  TOTAL = QUESTIONS.length;
+  resetTo(0);
+}
+function demo(kind, arg) {
+  if (kind === 'set') return loadSet(arg);
+  if (kind === 'first') return resetTo(0);
+  if (kind === 'match') {
+    const index = QUESTIONS.findIndex((q) => q.type === 'match');
+    return resetTo(index >= 0 ? index : 0);
+  }
+  if (kind === 'right') {
+    loadSet('math');
+    setTimeout(() => pickChoice('15'), 80);
+    return;
+  }
+  if (kind === 'wrong') {
+    loadSet('math');
+    setTimeout(() => pickChoice('14'), 80);
+    return;
+  }
+  if (kind === 'summary') {
+    const statuses = Array(TOTAL).fill('right');
+    if (TOTAL > 2) statuses[1] = 'wrong';
+    statuses[TOTAL - 1] = 'pending';
+    state.statuses = statuses;
+    state.index = TOTAL - 1;
+    renderSummary();
+    return;
+  }
+  if (kind === 'setup') renderSetup();
+}
+
+/* ---------------- 启动 ---------------- */
+window.addEventListener('resize', () => {
+  const q = QUESTIONS[state.index];
+  if (q && q.type === 'match' && !state.setup && !state.summary) drawMatchLines();
+});
+if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
+syncSound();
+renderQuestion();
+</script>
+</body>
+</html>

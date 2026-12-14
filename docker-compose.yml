@@ -1,0 +1,47 @@
+services:
+  aihub:
+    build: .
+    image: aihub:latest
+    container_name: aihub
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      DATA_DIR: /data
+      APP_SECRET: ${APP_SECRET:?请先在 .env 中设置 APP_SECRET}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-150}
+      ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-false}
+      OCR_LANGUAGES: ${OCR_LANGUAGES:-chi_sim+eng}
+      NODE_OPTIONS: --max-old-space-size=768
+      TZ: Asia/Shanghai
+      # 试卷插图生成（未配置时插图降级为占位框）
+      MODELSCOPE_API_TOKEN: ${MODELSCOPE_API_TOKEN:-}
+      ILLUSTRATION_MODEL: ${ILLUSTRATION_MODEL:-Tongyi-MAI/Z-Image-Turbo}
+    volumes:
+      - ./data:/data
+    mem_limit: 1200m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  modelscope-mcp:
+    build: ./deploy/modelscope
+    image: modelscope-mcp:latest
+    container_name: modelscope-mcp
+    restart: unless-stopped
+    environment:
+      MODELSCOPE_API_TOKEN: ${MODELSCOPE_API_TOKEN:?请先在 .env 中设置 MODELSCOPE_API_TOKEN}
+      TZ: Asia/Shanghai
+    expose:
+      - "8000"
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

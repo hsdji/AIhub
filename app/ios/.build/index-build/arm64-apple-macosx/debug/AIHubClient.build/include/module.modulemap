@@ -1,0 +1,3 @@
+module AIHubClient {
+    header "/Users/noetix/workspace/PersonalWorkSpace/app/ios/.build/index-build/arm64-apple-macosx/debug/AIHubClient.build/include/AIHubClient-Swift.h"
+}
